@@ -57,7 +57,7 @@ public class VluchtOverzichtAccess
     public List<string> GetAirportsByCountry(string country)
     {
         string sql = @"
-            SELECT DISTINCT Stad
+            SELECT DISTINCT Stad || ' : ' || Naam
             FROM Vliegveld
             WHERE Land = @Land AND Stad IS NOT NULL AND TRIM(Stad) != ''
             ORDER BY Stad";
