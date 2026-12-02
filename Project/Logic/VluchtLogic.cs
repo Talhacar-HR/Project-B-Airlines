@@ -65,6 +65,25 @@ public class VluchtLogic
         return TimeOnly.TryParseExact(vertrekTijd, "HH:mm", out _);
     }
 
+    // Vluchtduur moet uu:mm zijn (bv. 06:30) en tussen 0:30 en 20:00 uur liggen
+    public bool IsValidVluchtduur(string vluchtduur)
+    {
+        if (!TimeSpan.TryParseExact(vluchtduur, @"hh\:mm", CultureInfo.InvariantCulture, out TimeSpan duur))
+            return false;
+
+        return duur >= TimeSpan.FromMinutes(30) && duur <= TimeSpan.FromHours(20);
+    }
+
+    // Zet een vluchtduur (uu:mm) om naar minuten, bv. 06:30 wordt 390. Ongeldig geeft 0.
+    public int VluchtduurInMinuten(string vluchtduur)
+    {
+        if (!IsValidVluchtduur(vluchtduur))
+            return 0;
+
+        TimeSpan duur = TimeSpan.ParseExact(vluchtduur, @"hh\:mm", CultureInfo.InvariantCulture);
+        return (int)duur.TotalMinutes;
+    }
+
     public bool IsValidVertraging(string vertraging)
     {
         return TimeOnly.TryParseExact(vertraging, "HH:mm", out _);
