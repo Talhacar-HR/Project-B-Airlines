@@ -5,14 +5,15 @@ static class VliegtuigMenu
     public static void Start()
     {
         string feedback = "";
+        string[] menuOptions = { "1 - Vliegtuigmodellen Overzicht", "2 - Toevoegen", "3 - Aanpassen", "0 - Terug" };
 
         bool menuRunning = true;
         while (menuRunning)
         {
-            string menuInput = MenuOptions(feedback);
+            string menuInput = MenuOptions(feedback, menuOptions);
 
             if (menuInput == "1")
-                feedback = StoelMenu.Overzicht();
+                feedback = Overzicht();
             else if (menuInput == "2")
                 feedback = Toevoegen();
             else if (menuInput == "3")
@@ -24,9 +25,22 @@ static class VliegtuigMenu
         }
     }
 
-    public static string MenuOptions(string feedback)
+    public static string Overzicht()
     {
-        string[] menuOptions = { "1 - Vliegtuigmodellen Overzicht", "2 - Toevoegen", "3 - Aanpassen", "0 - Terug" };
+        /*
+        ### Als beheerder wil ik vliegtuigen herkennen en aanpassen aan de hand van hun staartnummer, zodat ik weet om welk vliegtuig het gaat.
+
+        # Overzicht:
+        display een menu met alle staartnummers
+
+        # Aanpassen
+        
+        */
+        return "";
+    }
+
+    public static string MenuOptions(string feedback, string[] menuOptions)
+    {
         int selectedIndex = 0;
 
         while (true)

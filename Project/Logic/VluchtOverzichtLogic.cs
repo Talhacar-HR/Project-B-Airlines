@@ -36,7 +36,7 @@ public class FlightLogic
 
     private bool HasAvailableSeats(FlightModel flight)
     {
-        int totaleStoelen = _stoelLogic.GetTotalSeats(flight.VliegtuigID);
+        int totaleStoelen = _stoelLogic.GetTotalSeats(flight.VliegtuigenID);
         int gereserveerdeStoelen = _reserveringLogic.GetAantalBezetteStoelen(flight.ID);
 
         if (totaleStoelen > gereserveerdeStoelen)

@@ -54,7 +54,7 @@ static class KeuzeMenu
 
         foreach (VluchtModel flight in flights)
         {
-            VliegtuigModel? vliegtuig = vliegtuigen.Find(item => item.ID == flight.VliegtuigID);
+            VliegtuigModel? vliegtuig = vliegtuigen.Find(item => item.ID == flight.VliegtuigenID);
             VliegveldModel? vertrekVliegveld = vliegvelden.Find(item => item.ID == flight.VertrekLocatie);
             VliegveldModel? aankomstVliegveld = vliegvelden.Find(item => item.ID == flight.AankomstLocatie);
             flightLabels.Add(
@@ -90,7 +90,7 @@ static class KeuzeMenu
         while (true)
         {
             Menu.PrintTitel();
-            Console.WriteLine($"{titel} (pijltjes omhoog/omlaag, Enter bevestigt, Escape annuleert):");
+            Console.WriteLine($"{titel} (pijltjes omhoog/omlaag, enter bevestigt, escape annuleert):");
             for (int i = 0; i < opties.Count; i++)
             {
                 string marker = i == selectedIndex ? "> " : "  ";

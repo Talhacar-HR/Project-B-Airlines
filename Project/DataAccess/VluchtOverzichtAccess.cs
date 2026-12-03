@@ -8,7 +8,7 @@ public class VluchtOverzichtAccess
     public List<FlightModel> GetAllFlights()
     {
         string sql = @"
-            SELECT Vlucht.ID AS ID, Vlucht.VliegtuigID AS VliegtuigID,
+            SELECT Vlucht.ID AS ID, Vlucht.VliegtuigenID AS VliegtuigenID,
                 Vlucht.VluchtNummer AS FlightNumber,
                 Vertrek.Stad AS Origin,
                 Aankomst.Stad AS Destination,
@@ -26,7 +26,7 @@ public class VluchtOverzichtAccess
     public FlightModel? GetById(int id)
     {
         string sql = @"
-            SELECT vlucht.ID as ID, Vlucht.VliegtuigID AS VliegtuigID,
+            SELECT Vlucht.ID AS ID, Vlucht.VliegtuigenID AS VliegtuigenID,
                 vlucht.VluchtNummer AS FlightNumber,
                 Vertrek.Stad AS Origin,
                 Aankomst.Stad AS Destination,

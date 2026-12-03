@@ -76,7 +76,7 @@ static class VluchtMenu
         string allFlights = "";
         foreach (VluchtModel flight in flights)
         {
-            VliegtuigModel? vliegtuig = vliegtuigLogic.GetById(flight.VliegtuigID);
+            VliegtuigModel? vliegtuig = vliegtuigLogic.GetById(flight.VliegtuigenID);
             VliegveldModel? vertrekVliegveld = vliegveldLogic.GetById(flight.VertrekLocatie);
             VliegveldModel? aankomstVliegveld = vliegveldLogic.GetById(flight.AankomstLocatie);
             allFlights += $"Vliegtuigmodel: {vliegtuig?.Model ?? "Onbekend"}, Vertrekvliegveld: {vertrekVliegveld?.Afkorting ?? "Onbekend"}, Aankomstvliegveld: {aankomstVliegveld?.Afkorting ?? "Onbekend"}, Vertrek datum: {flight.VertrekDatum}, Vertrek tijd: {flight.VertrekTijd}, Vertraging (HH:mm): {flight.Vertraging}, Vluchtnummer: {flight.VluchtNummer}\n";
@@ -152,7 +152,7 @@ static class VluchtMenu
         int id = currentFlight.ID;
 
         ToonVlucht(currentFlight, mijnKeuzes);
-        VliegtuigModel? currentVliegtuig = vliegtuigLogic.GetById(currentFlight.VliegtuigID);
+        VliegtuigModel? currentVliegtuig = vliegtuigLogic.GetById(currentFlight.VliegtuigenID);
         VliegveldModel? currentVertrekVliegveld = vliegveldLogic.GetById(currentFlight.VertrekLocatie);
         VliegveldModel? currentAankomstVliegveld = vliegveldLogic.GetById(currentFlight.AankomstLocatie);
 
@@ -348,7 +348,7 @@ static class VluchtMenu
 
     private static void ToonVlucht(VluchtModel vlucht, string mijnKeuzes)
     {
-        VliegtuigModel? vliegtuig = vliegtuigLogic.GetById(vlucht.VliegtuigID);
+        VliegtuigModel? vliegtuig = vliegtuigLogic.GetById(vlucht.VliegtuigenID);
         VliegveldModel? vertrekVliegveld = vliegveldLogic.GetById(vlucht.VertrekLocatie);
         VliegveldModel? aankomstVliegveld = vliegveldLogic.GetById(vlucht.AankomstLocatie);
 
