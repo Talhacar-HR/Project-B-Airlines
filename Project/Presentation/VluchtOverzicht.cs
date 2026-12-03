@@ -6,33 +6,36 @@ static class FlightOverview
     {
         string mijnKeuzes = "";
 
+        List<string> departureCountryList = CreateMenuChoices("land");
         string? departureCountry = SelectMenuChoice(
             "Kies het land van vertrek:",
-            CreateMenuChoices("land", ""),
+            departureCountryList,
             mijnKeuzes);
         if (departureCountry == null) {return "Er zijn geen landen beschikbaar.";}
         mijnKeuzes += $"Plaats van vertrek: {departureCountry}";
 
-        string? departureCity = SelectMenuChoice(
+        string? departureAirport = SelectMenuChoice(
             "\nKies het vliegveld van vertrek:",
             CreateMenuChoices("vliegveld", departureCountry),
             mijnKeuzes);
-        if (departureCity == null) {return $"Er zijn geen steden beschikbaar in {departureCountry}.";}
-        mijnKeuzes += $", {departureCity}\n";
+        if (departureAirport == null) {return $"Er zijn geen steden beschikbaar in {departureCountry}.";}
+        string departureCity = departureAirport.Split(" : ")[0];
+        mijnKeuzes += $", {departureAirport.Split(" : ")[1]}\n";
 
         string? arrivalCountry = SelectMenuChoice(
             "Kies het land van aankomst:",
-            CreateMenuChoices("land", ""),
+            CreateMenuChoices("land"),
             mijnKeuzes);
         if (arrivalCountry == null) {return "Er zijn geen landen beschikbaar.";}
         mijnKeuzes += $"Plaats van aankomst: {arrivalCountry}";
 
-        string? arrivalCity = SelectMenuChoice(
+        string? arrivalAirport = SelectMenuChoice(
             "\nKies het vliegveld van aankomst:",
             CreateMenuChoices("vliegveld", arrivalCountry),
             mijnKeuzes);
-        if (arrivalCity == null) {return $"Er zijn geen steden beschikbaar in {arrivalCountry}.";}
-        mijnKeuzes += $", {arrivalCity}\n";
+        if (arrivalAirport == null) {return $"Er zijn geen steden beschikbaar in {arrivalCountry}.";}
+        string arrivalCity = arrivalAirport.Split(" : ")[0];
+        mijnKeuzes += $", {arrivalAirport.Split(" : ")[1]}\n";
 
         List<FlightModel> flights = GetSpecificFlight(
             departureCity,
@@ -40,18 +43,18 @@ static class FlightOverview
             mijnKeuzes,
             out string? departureDate);
 
-        Menu.PrintTitel();
-        Console.WriteLine(mijnKeuzes);
-
         Console.WriteLine();
         if (flights.Count == 0)
         {
-            return "Er zijn geen beschikbare vluchten gevonden op die datum.";
+            return $"Er zijn geen beschikbare vluchten gevonden op die datum.\nDeparture: {departureCity}\nArrival: {arrivalCity}";
         }
+
+        Menu.PrintTitel();
+        Console.WriteLine(mijnKeuzes);
 
         string? sortChoice = SelectMenuChoice(
             "Hoe wilt u de gevonden vluchten sorteren?",
-            new List<string> { "Prijs (laag naar hoog)", "Vertrektijd (vroeg naar laat)" },
+            new List<string> {"Prijs (laag naar hoog)", "Vertrektijd (vroeg naar laat)"},
             mijnKeuzes);
         if (sortChoice is not null)
 
@@ -68,7 +71,7 @@ static class FlightOverview
 
         string statement = "Welke vlucht wilt u selecteren?";
         statement += "\n  Vluchtnummer | Vertrek | Bestemming | Datum | Vertrektijd | Prijs";
-        statement += "\n##-------------+---------+------------+-------+-------------+------";
+        statement += "\n---------------+---------+------------+-------+-------------+------";
 
         List<string> allFlights = [];
         foreach (FlightModel flight in flights)
@@ -144,7 +147,7 @@ static class FlightOverview
         return choices[selectedIndex];
     }
 
-    static public List<string> CreateMenuChoices(string type, string keyword)
+    static public List<string> CreateMenuChoices(string type, string keyword = "")
     {
         if (type == "land")
         {

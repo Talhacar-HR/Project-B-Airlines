@@ -74,8 +74,8 @@ public class FlightLogic
 
         foreach(FlightModel flight in availableFlights)
         {
-           if (flight.DepartureDate == departureDate && flight.Origin == origin 
-           && flight.Destination == destination)
+            if (flight.DepartureDate == departureDate && flight.Origin == origin 
+            && flight.Destination == destination)
             {
                 filteredFlights.Add(flight);
             }
