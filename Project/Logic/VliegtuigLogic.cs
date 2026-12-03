@@ -16,7 +16,7 @@ public class VliegtuigLogic
         return _access.Exists(id);
     }
 
-    public VliegtuigModel? GetById(int id)
+    public VliegtuigModel GetById(int id)
     {
         return _access.GetById(id);
     }
