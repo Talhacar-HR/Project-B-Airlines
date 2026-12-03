@@ -33,7 +33,7 @@ public class StoelkaartLogic
             return null;
         }
 
-        return _vliegtuigLogic.GetById(vlucht.VliegtuigID);
+        return _vliegtuigLogic.GetById(vlucht.VliegtuigenID);
     }
 
     public List<StoelModel> GetStoelenVoorVlucht(int vluchtId)

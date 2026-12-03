@@ -76,7 +76,7 @@ static class VluchtMenu
         string allFlights = "";
         foreach (VluchtModel flight in flights)
         {
-            VliegtuigModel? vliegtuig = vliegtuigLogic.GetById(flight.VliegtuigID);
+            VliegtuigModel? vliegtuig = vliegtuigLogic.GetById(flight.VliegtuigenID);
             VliegveldModel? vertrekVliegveld = vliegveldLogic.GetById(flight.VertrekLocatie);
             VliegveldModel? aankomstVliegveld = vliegveldLogic.GetById(flight.AankomstLocatie);
             allFlights += $"Vliegtuigmodel: {vliegtuig?.Model ?? "Onbekend"}, Vertrekvliegveld: {vertrekVliegveld?.Afkorting ?? "Onbekend"}, Aankomstvliegveld: {aankomstVliegveld?.Afkorting ?? "Onbekend"}, Vertrek datum: {flight.VertrekDatum}, Vertrek tijd: {flight.VertrekTijd}, Vertraging (HH:mm): {flight.Vertraging}, Vluchtnummer: {flight.VluchtNummer}\n";
@@ -87,17 +87,21 @@ static class VluchtMenu
     public static string Toevoegen()
     {
         string mijnKeuzes = "";
-        VliegtuigModel? gekozenVliegtuig = KeuzeMenu.KiesVliegtuig();
+
+        ToonVlucht(mijnKeuzes);
+        VliegtuigenModel? gekozenVliegtuig = KeuzeMenu.KiesVliegtuig();
         if (gekozenVliegtuig is null)
             return "Geen vliegtuig gekozen; vlucht niet toegevoegd.";
-        mijnKeuzes += $"Gekozen vliegtuig: {gekozenVliegtuig.Model}\n";
+        string vliegtuigModelInput = gekozenVliegtuig.Staartnummer;
+        mijnKeuzes += $"Gekozen vliegtuig: {vliegtuigModelInput}\n";
 
-        string vliegtuigModelInput = gekozenVliegtuig.Model;
+        ToonVlucht(mijnKeuzes);
         VliegveldModel? vertrekVliegveld = KeuzeMenu.KiesVliegveld("vertrekvliegveld");
         if (vertrekVliegveld is null)
             return "Geen vertrekvliegveld gekozen; vlucht niet toegevoegd.";
         mijnKeuzes += $"Gekozen vertrekvliegveld: {vertrekVliegveld.Naam}\n";
 
+        ToonVlucht(mijnKeuzes);
         VliegveldModel? aankomstVliegveld = KeuzeMenu.KiesVliegveld(
             "aankomstvliegveld",
             uitgeslotenVliegveldId: vertrekVliegveld.ID);
@@ -107,31 +111,41 @@ static class VluchtMenu
 
         string vertrekAfkortingInput = vertrekVliegveld.Afkorting;
         string aankomstAfkortingInput = aankomstVliegveld.Afkorting;
+
+        ToonVlucht(mijnKeuzes);
         string vertrekDatum = Invoer.VraagTotGeldig(
             "Vertrekdatum (dd-MM-yyyy): ",
             vluchtLogic.IsValidVertrekDatum,
             "De vertrekdatum moet geldig zijn en het formaat dd-MM-yyyy hebben.");
         mijnKeuzes += $"Gekozen vertrekdatum: {vertrekDatum}\n";
+
+        ToonVlucht(mijnKeuzes);
         string vertrekTijd = Invoer.VraagTotGeldig(
             "Vertrektijd (HH:mm): ",
             vluchtLogic.IsValidVertrekTijd,
             "De vertrektijd moet geldig zijn en het formaat HH:mm hebben.");
         mijnKeuzes += $"Gekozen vertrektijd: {vertrekTijd}\n";
+
+        ToonVlucht(mijnKeuzes);
         string vertraging = Invoer.VraagTotGeldig(
             "Vertraging (HH:mm): ",
             vluchtLogic.IsValidVertraging,
             "De vertraging moet geldig zijn en het formaat HH:mm hebben.");
         mijnKeuzes += $"Gekozen vertraging: {vertraging}\n";
+
+        ToonVlucht(mijnKeuzes);
         string vluchtNummerInput = Invoer.VraagTotGeldig(
             "Vluchtnummer: ",
             input => int.TryParse(input, out int nummer) && vluchtLogic.IsValidVluchtNummer(nummer, 0),
             "Voer een uniek vluchtnummer groter dan nul in.");
         mijnKeuzes += $"Gekozen vluchtnummer: {vluchtNummerInput}\n";
+
+        ToonVlucht(mijnKeuzes);
         string prijsNummerInput = Invoer.VraagTotGeldig(
             "Prijs: ",
             input => double.TryParse(input, out double prijs) && double.IsFinite(prijs) && prijs >= 0,
             "Voer een geldige prijs van nul of hoger in.");
-        mijnKeuzes += $"Gekozen prijs: {prijsNummerInput}\n";
+        mijnKeuzes += $"Gekozen prijs: {prijsNummerInput}";
 
         if (CheckFlight(vliegtuigModelInput, vertrekAfkortingInput, aankomstAfkortingInput, vertrekDatum, vertrekTijd, vertraging, vluchtNummerInput, prijsNummerInput, 0, out VluchtModel flight))
         {
@@ -151,28 +165,28 @@ static class VluchtMenu
         int vluchtNummer = currentFlight.VluchtNummer;
         int id = currentFlight.ID;
 
-        ToonVlucht(currentFlight, mijnKeuzes);
-        VliegtuigModel? currentVliegtuig = vliegtuigLogic.GetById(currentFlight.VliegtuigID);
+        ToonVlucht(mijnKeuzes, currentFlight);
+        VliegtuigModel? currentVliegtuig = vliegtuigLogic.GetById(currentFlight.VliegtuigenID);
         VliegveldModel? currentVertrekVliegveld = vliegveldLogic.GetById(currentFlight.VertrekLocatie);
         VliegveldModel? currentAankomstVliegveld = vliegveldLogic.GetById(currentFlight.AankomstLocatie);
 
-        VliegtuigModel? gekozenVliegtuig = KeuzeMenu.KiesVliegtuig(currentVliegtuig?.ID, aanpassen: true);
+        VliegtuigenModel? gekozenVliegtuig = KeuzeMenu.KiesVliegtuig(currentVliegtuig?.ID, aanpassen: true);
         if (gekozenVliegtuig is null)
             return "Vlucht niet aangepast; er is geen vliegtuig gekozen.";
 
-        string vliegtuigModelInput = gekozenVliegtuig.Model;
-        mijnKeuzes += $"Gekozen vliegtuig: {gekozenVliegtuig.Model}\n";
+        string vliegtuigModelInput = gekozenVliegtuig.Staartnummer;
+        mijnKeuzes += $"  Vliegtuig: {gekozenVliegtuig.Staartnummer}\n";
     
-        ToonVlucht(currentFlight, mijnKeuzes);
+        ToonVlucht(mijnKeuzes, currentFlight);
         VliegveldModel? vertrekVliegveld = KeuzeMenu.KiesVliegveld(
             "vertrekvliegveld",
             currentVertrekVliegveld?.ID,
             aanpassen: true);
         if (vertrekVliegveld is null)
             return "Vlucht niet aangepast; er is geen vertrekvliegveld gekozen.";
-        mijnKeuzes += $"Gekozen vertrekvliegveld: {vertrekVliegveld.Naam}\n";
+        mijnKeuzes += $"  Vertrekvliegveld: {vertrekVliegveld.Naam}\n";
     
-        ToonVlucht(currentFlight, mijnKeuzes);
+        ToonVlucht(mijnKeuzes, currentFlight);
         VliegveldModel? aankomstVliegveld = KeuzeMenu.KiesVliegveld(
             "aankomstvliegveld",
             currentAankomstVliegveld?.ID,
@@ -180,9 +194,9 @@ static class VluchtMenu
             aanpassen: true);
         if (aankomstVliegveld is null)
             return "Vlucht niet aangepast; er is geen aankomstvliegveld gekozen.";
-        mijnKeuzes += $"Gekozen aankomstvliegveld: {aankomstVliegveld.Naam}\n";
+        mijnKeuzes += $"  Aankomstvliegveld: {aankomstVliegveld.Naam}\n";
 
-        ToonVlucht(currentFlight, mijnKeuzes);
+        ToonVlucht(mijnKeuzes, currentFlight);
         string vertrekAfkortingInput = vertrekVliegveld.Afkorting;
         string aankomstAfkortingInput = aankomstVliegveld.Afkorting;
         string vertrekDatum = Invoer.VraagTotGeldig(
@@ -190,25 +204,25 @@ static class VluchtMenu
             input => string.IsNullOrWhiteSpace(input) || vluchtLogic.IsValidVertrekDatum(input),
             "De vertrekdatum moet geldig zijn en het formaat dd-MM-yyyy hebben.");
         if (string.IsNullOrWhiteSpace(vertrekDatum)) vertrekDatum = currentFlight.VertrekDatum;
-        mijnKeuzes += $"Gekozen vertrekdatum: {vertrekDatum}\n";
+        mijnKeuzes += $"  Vertrekdatum: {vertrekDatum}\n";
 
-        ToonVlucht(currentFlight, mijnKeuzes);
+        ToonVlucht(mijnKeuzes, currentFlight);
         string vertrekTijd = Invoer.VraagTotGeldig(
             $"Nieuwe vertrektijd [{currentFlight.VertrekTijd}] (HH:mm): ",
             input => string.IsNullOrWhiteSpace(input) || vluchtLogic.IsValidVertrekTijd(input),
             "De vertrektijd moet geldig zijn en het formaat HH:mm hebben.");
         if (string.IsNullOrWhiteSpace(vertrekTijd)) vertrekTijd = currentFlight.VertrekTijd;
-        mijnKeuzes += $"Gekozen vertrektijd: {vertrekTijd}\n";
+        mijnKeuzes += $"  Vertrektijd: {vertrekTijd}\n";
 
-        ToonVlucht(currentFlight, mijnKeuzes);
+        ToonVlucht(mijnKeuzes, currentFlight);
         string vertraging = Invoer.VraagTotGeldig(
             $"Nieuwe vertraging [{currentFlight.Vertraging}] (HH:mm): ",
             input => string.IsNullOrWhiteSpace(input) || vluchtLogic.IsValidVertraging(input),
             "De vertraging moet geldig zijn en het formaat HH:mm hebben.");
         if (string.IsNullOrWhiteSpace(vertraging)) vertraging = currentFlight.Vertraging;
-        mijnKeuzes += $"Gekozen vertraging: {vertraging}\n";
+        mijnKeuzes += $"  Vertraging: {vertraging}\n";
 
-        ToonVlucht(currentFlight, mijnKeuzes);
+        ToonVlucht(mijnKeuzes, currentFlight);
         string nieuweVluchtNummerInput = Invoer.VraagTotGeldig(
             $"Nieuw vluchtnummer [{currentFlight.VluchtNummer}]: ",
             input => string.IsNullOrWhiteSpace(input) ||
@@ -216,9 +230,9 @@ static class VluchtMenu
             "Voer een uniek vluchtnummer groter dan nul in.");
         if (string.IsNullOrWhiteSpace(nieuweVluchtNummerInput))
             nieuweVluchtNummerInput = currentFlight.VluchtNummer.ToString();
-        mijnKeuzes += $"Gekozen vluchtnummer: {nieuweVluchtNummerInput}\n";
+        mijnKeuzes += $"  Vluchtnummer: {nieuweVluchtNummerInput}\n";
 
-        ToonVlucht(currentFlight, mijnKeuzes);
+        ToonVlucht(mijnKeuzes, currentFlight);
         string nieuwePrijsNummerInput = Invoer.VraagTotGeldig(
             $"Nieuwe prijs [{currentFlight.Prijs}]: ",
             input => string.IsNullOrWhiteSpace(input) ||
@@ -226,9 +240,9 @@ static class VluchtMenu
             "Voer een geldige prijs van nul of hoger in.");
         if (string.IsNullOrWhiteSpace(nieuwePrijsNummerInput))
             nieuwePrijsNummerInput = currentFlight.Prijs.ToString();
-        mijnKeuzes += $"Gekozen prijs: {nieuwePrijsNummerInput}\n";
+        mijnKeuzes += $"  Prijs: {nieuwePrijsNummerInput}";
 
-        ToonVlucht(currentFlight, mijnKeuzes);
+        ToonVlucht(mijnKeuzes, currentFlight);
 
         Console.WriteLine("Wilt u deze aanpassingen bevestigen? (J/N)");
         if (Console.ReadLine()?.Trim().ToLowerInvariant() != "j")
@@ -346,23 +360,26 @@ static class VluchtMenu
         return isValid;
     }
 
-    private static void ToonVlucht(VluchtModel vlucht, string mijnKeuzes)
+    private static void ToonVlucht(string mijnKeuzes, VluchtModel? vlucht = null)
     {
-        VliegtuigModel? vliegtuig = vliegtuigLogic.GetById(vlucht.VliegtuigID);
-        VliegveldModel? vertrekVliegveld = vliegveldLogic.GetById(vlucht.VertrekLocatie);
-        VliegveldModel? aankomstVliegveld = vliegveldLogic.GetById(vlucht.AankomstLocatie);
-
         Menu.PrintTitel();
-        Console.WriteLine("Gevonden vlucht:");
-        Console.WriteLine($"  Vluchtnummer:          {vlucht.VluchtNummer}");
-        Console.WriteLine($"  Vliegtuigmodel:        {vliegtuig?.Model ?? "Onbekend"}");
-        Console.WriteLine($"  Vertrekvliegveld:      {vertrekVliegveld?.Naam ?? "Onbekend"}");
-        Console.WriteLine($"  Aankomstvliegveld:     {aankomstVliegveld?.Naam ?? "Onbekend"}");
-        Console.WriteLine($"  Vertrekdatum:          {vlucht.VertrekDatum}");
-        Console.WriteLine($"  Vertrektijd:           {vlucht.VertrekTijd}");
-        Console.WriteLine($"  Vertraging:            {vlucht.Vertraging}");
-        Console.WriteLine($"  Prijs:                 {vlucht.Prijs}");
-        Console.WriteLine("");
+        if (vlucht != null)
+        {
+            VliegtuigModel? vliegtuig = vliegtuigLogic.GetById(vlucht.VliegtuigenID);
+            VliegveldModel? vertrekVliegveld = vliegveldLogic.GetById(vlucht.VertrekLocatie);
+            VliegveldModel? aankomstVliegveld = vliegveldLogic.GetById(vlucht.AankomstLocatie);
+
+            Console.WriteLine("Gevonden vlucht:");
+            Console.WriteLine($"  Vluchtnummer:          {vlucht.VluchtNummer}");
+            Console.WriteLine($"  Vliegtuigmodel:        {vliegtuig?.Model ?? "Onbekend"}");
+            Console.WriteLine($"  Vertrekvliegveld:      {vertrekVliegveld?.Naam ?? "Onbekend"}");
+            Console.WriteLine($"  Aankomstvliegveld:     {aankomstVliegveld?.Naam ?? "Onbekend"}");
+            Console.WriteLine($"  Vertrekdatum:          {vlucht.VertrekDatum}");
+            Console.WriteLine($"  Vertrektijd:           {vlucht.VertrekTijd}");
+            Console.WriteLine($"  Vertraging:            {vlucht.Vertraging}");
+            Console.WriteLine($"  Prijs:                 {vlucht.Prijs}");
+            Console.WriteLine("");
+        }
         if (mijnKeuzes != "")
         {
             Console.WriteLine("Gekozen wijzigingen:");

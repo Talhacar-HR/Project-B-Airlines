@@ -14,7 +14,7 @@ static class UserLogin
         Console.Write("> ");
         string password = Console.ReadLine() ?? "";
         
-        AccountModel acc = accountsLogic.CheckLogin(email, password);
+        AccountModel? acc = accountsLogic.CheckLogin(email, password);
         
         if (acc != null)
         {

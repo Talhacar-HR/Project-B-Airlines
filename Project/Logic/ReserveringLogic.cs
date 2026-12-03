@@ -38,7 +38,7 @@ public class ReserveringLogic
                 return false;
             }
 
-            if (stoel.VliegtuigID != vlucht.VliegtuigID)
+            if (stoel.VliegtuigID != vlucht.VliegtuigenID)
             {
                 return false;
             }
@@ -117,7 +117,7 @@ public class ReserveringLogic
 
         foreach (StoelModel stoel in _stoelAccess.GetAll())
         {
-            if (stoel.VliegtuigID == vlucht.VliegtuigID)
+            if (stoel.VliegtuigID == vlucht.VliegtuigenID)
             {
                 stoelenVanVlucht.Add(stoel);
             }
