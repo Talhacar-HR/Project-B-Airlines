@@ -69,6 +69,7 @@ static class VluchtMenu
     public static string Overzicht()
     {
         List<VluchtModel> flights = vluchtLogic.GetAll();
+        List<VliegtuigenModel> vliegtuigen = vliegtuigenLogic.GetAll();
         if (flights.Count == 0)
         {
             return "Geen vluchten gevonden.";
@@ -77,10 +78,13 @@ static class VluchtMenu
         string allFlights = "";
         foreach (VluchtModel flight in flights)
         {
-            VliegtuigModel? vliegtuig = vliegtuigLogic.GetById(flight.VliegtuigenID);
+            VliegtuigenModel? vliegtuig = vliegtuigen.Find(item => item.ID == flight.VliegtuigenID);
+            VliegtuigModel? vliegtuigModel = vliegtuig == null
+                ? null
+                : vliegtuigLogic.GetById(vliegtuig.VliegtuigID);
             VliegveldModel? vertrekVliegveld = vliegveldLogic.GetById(flight.VertrekLocatie);
             VliegveldModel? aankomstVliegveld = vliegveldLogic.GetById(flight.AankomstLocatie);
-            allFlights += $"Vliegtuigmodel: {vliegtuig?.Model ?? "Onbekend"}, Vertrekvliegveld: {vertrekVliegveld?.Afkorting ?? "Onbekend"}, Aankomstvliegveld: {aankomstVliegveld?.Afkorting ?? "Onbekend"}, Vertrek datum: {flight.VertrekDatum}, Vertrek tijd: {flight.VertrekTijd}, Vertraging (HH:mm): {flight.Vertraging}, Vluchtnummer: {flight.VluchtNummer}\n";
+            allFlights += $"Vliegtuigmodel: {vliegtuigModel?.Model ?? "Onbekend"}, Vertrekvliegveld: {vertrekVliegveld?.Afkorting ?? "Onbekend"}, Aankomstvliegveld: {aankomstVliegveld?.Afkorting ?? "Onbekend"}, Vertrek datum: {flight.VertrekDatum}, Vertrek tijd: {flight.VertrekTijd}, Vertraging (HH:mm): {flight.Vertraging}, Vluchtnummer: {flight.VluchtNummer}\n";
         }
         return allFlights;
     }
@@ -167,7 +171,8 @@ static class VluchtMenu
         int id = currentFlight.ID;
 
         ToonVlucht(mijnKeuzes, currentFlight);
-        VliegtuigModel? currentVliegtuig = vliegtuigLogic.GetById(currentFlight.VliegtuigenID);
+        VliegtuigenModel? currentVliegtuig = vliegtuigenLogic.GetAll()
+            .Find(vliegtuig => vliegtuig.ID == currentFlight.VliegtuigenID);
         VliegveldModel? currentVertrekVliegveld = vliegveldLogic.GetById(currentFlight.VertrekLocatie);
         VliegveldModel? currentAankomstVliegveld = vliegveldLogic.GetById(currentFlight.AankomstLocatie);
 
@@ -366,13 +371,17 @@ static class VluchtMenu
         Menu.PrintTitel();
         if (vlucht != null)
         {
-            VliegtuigModel? vliegtuig = vliegtuigLogic.GetById(vlucht.VliegtuigenID);
+            VliegtuigenModel? vliegtuig = vliegtuigenLogic.GetAll()
+                .Find(item => item.ID == vlucht.VliegtuigenID);
+            VliegtuigModel? vliegtuigModel = vliegtuig == null
+                ? null
+                : vliegtuigLogic.GetById(vliegtuig.VliegtuigID);
             VliegveldModel? vertrekVliegveld = vliegveldLogic.GetById(vlucht.VertrekLocatie);
             VliegveldModel? aankomstVliegveld = vliegveldLogic.GetById(vlucht.AankomstLocatie);
 
             Console.WriteLine("Gevonden vlucht:");
             Console.WriteLine($"  Vluchtnummer:          {vlucht.VluchtNummer}");
-            Console.WriteLine($"  Vliegtuigmodel:        {vliegtuig?.Model ?? "Onbekend"}");
+            Console.WriteLine($"  Vliegtuigmodel:        {vliegtuigModel?.Model ?? "Onbekend"}");
             Console.WriteLine($"  Vertrekvliegveld:      {vertrekVliegveld?.Naam ?? "Onbekend"}");
             Console.WriteLine($"  Aankomstvliegveld:     {aankomstVliegveld?.Naam ?? "Onbekend"}");
             Console.WriteLine($"  Vertrekdatum:          {vlucht.VertrekDatum}");

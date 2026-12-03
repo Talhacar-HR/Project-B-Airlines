@@ -39,8 +39,9 @@ static class FlightOverview
         mijnKeuzes += $", {arrivalAirport.Split(" - ")[1]}\n";
 
         List<FlightModel> flights = GetSpecificFlight(
-            departureCity,
             arrivalCity,
+            departureAirport,
+            arrivalAirport,
             mijnKeuzes,
             out string? departureDate);
 
@@ -84,7 +85,7 @@ static class FlightOverview
             ]);
         }
 
-        var table = drawTableLogic.DrawTable(flightData, "vlucht");
+        var table = drawTableLogic.DrawTable(flightData, "vlucht", true);
         string statement = $"Welke vlucht wilt u selecteren?{table.Header}";
         List<string> allFlights = table.Rows;
 
@@ -172,16 +173,16 @@ static class FlightOverview
     }
 
     private static List<FlightModel> GetSpecificFlight(
-        string departureCity,
-        string arrivalCity,
+        string departureAirport,
+        string arrivalAirport,
         string mijnKeuzes,
         out string? departureDate)
     {
         List<string> dates = new();
         foreach (FlightModel flight in flightLogic.GetAvailableFlights())
         {
-            if (flight.Origin == departureCity &&
-                flight.Destination == arrivalCity &&
+            if (flight.Origin == departureAirport &&
+                flight.Destination == arrivalAirport &&
                 !dates.Contains(flight.DepartureDate))
             {
                 dates.Add(flight.DepartureDate);
@@ -194,6 +195,6 @@ static class FlightOverview
             return [];
         }
 
-        return flightLogic.FlightFilter(departureDate, departureCity, arrivalCity);
+        return flightLogic.FlightFilter(departureDate, departureAirport, arrivalAirport);
     }
 }

@@ -1,9 +1,12 @@
 public class DrawTableLogic
 {
-    public (string Header, List<string> Rows) DrawTable(List<List<string>> data, string type)
+    public (string Header, List<string> Rows) DrawTable(List<List<string>> data, string type, bool keuzemenu = false)
     {
         string header = "";
         List<string> rows = [];
+
+        string indentHeader = keuzemenu ? "  " : "";
+        string indentRow = keuzemenu ? "--" : "";
 
         if (type == "vliegtuig")
         {
@@ -17,8 +20,8 @@ public class DrawTableLogic
             string headerStaartnummer = data[0][2].PadRight(staartnummerWidth);
             string headerLocatie = data[0][3].PadRight(locatieWidth);
 
-            header = $"\n{headerModel} | {headerMerk} | {headerStaartnummer} | {headerLocatie}";
-            header += $"\n{new string('-', modelWidth)}-+-{new string('-', merkWidth)}-+-{new string('-', staartnummerWidth)}-+-{new string('-', locatieWidth)}";
+            header = $"\n{headerModel}{indentHeader} | {headerMerk} | {headerStaartnummer} | {headerLocatie}";
+            header += $"\n{new string('-', modelWidth)}{indentRow}-+-{new string('-', merkWidth)}-+-{new string('-', staartnummerWidth)}-+-{new string('-', locatieWidth)}";
 
             foreach (List<string> vliegtuigList in data.Skip(1))
             {
@@ -46,8 +49,8 @@ public class DrawTableLogic
             string vertrektijd = data[0][4].PadRight(vertrektijdWidth);
             string prijs = data[0][5].PadRight(prijsWidth);
 
-            header = $"\n{vluchtNummer} | {vertrek} | {bestemming} | {datum} | {vertrektijd} | {prijs}";
-            header += $"\n{new string('-', vluchtNummerWidth)}-+-{new string('-', vertrekWidth)}-+-{new string('-', bestemmingWidth)}-+-{new string('-', datumWidth)}-+-{new string('-', vertrektijdWidth)}-+-{new string('-', prijsWidth)}";
+            header = $"\n{vluchtNummer}{indentHeader} | {vertrek} | {bestemming} | {datum} | {vertrektijd} | {prijs}";
+            header += $"\n{new string('-', vluchtNummerWidth)}{indentRow}-+-{new string('-', vertrekWidth)}-+-{new string('-', bestemmingWidth)}-+-{new string('-', datumWidth)}-+-{new string('-', vertrektijdWidth)}-+-{new string('-', prijsWidth)}";
 
             foreach (List<string> vluchtList in data.Skip(1))
             {
@@ -62,6 +65,6 @@ public class DrawTableLogic
             }
         }
 
-        return (header + "\n", rows);
+        return (header, rows);
     }
 }
