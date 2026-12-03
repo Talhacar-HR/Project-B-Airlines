@@ -2,6 +2,7 @@ static class VluchtMenu
 {
     static private VluchtLogic vluchtLogic = new VluchtLogic();
     static private VliegtuigLogic vliegtuigLogic = new VliegtuigLogic();
+    static private VliegtuigenLogic vliegtuigenLogic = new VliegtuigenLogic();
     static private VliegveldLogic vliegveldLogic = new VliegveldLogic();
 
     public static void Start()
@@ -92,8 +93,8 @@ static class VluchtMenu
         VliegtuigenModel? gekozenVliegtuig = KeuzeMenu.KiesVliegtuig();
         if (gekozenVliegtuig is null)
             return "Geen vliegtuig gekozen; vlucht niet toegevoegd.";
-        string vliegtuigModelInput = gekozenVliegtuig.Staartnummer;
-        mijnKeuzes += $"Gekozen vliegtuig: {vliegtuigModelInput}\n";
+        string staartnummerInput = gekozenVliegtuig.Staartnummer;
+        mijnKeuzes += $"Gekozen vliegtuig: {staartnummerInput}\n";
 
         ToonVlucht(mijnKeuzes);
         VliegveldModel? vertrekVliegveld = KeuzeMenu.KiesVliegveld("vertrekvliegveld");
@@ -147,7 +148,7 @@ static class VluchtMenu
             "Voer een geldige prijs van nul of hoger in.");
         mijnKeuzes += $"Gekozen prijs: {prijsNummerInput}";
 
-        if (CheckFlight(vliegtuigModelInput, vertrekAfkortingInput, aankomstAfkortingInput, vertrekDatum, vertrekTijd, vertraging, vluchtNummerInput, prijsNummerInput, 0, out VluchtModel flight))
+        if (CheckFlight(staartnummerInput, vertrekAfkortingInput, aankomstAfkortingInput, vertrekDatum, vertrekTijd, vertraging, vluchtNummerInput, prijsNummerInput, 0, out VluchtModel flight))
         {
             vluchtLogic.Add(flight);
             return $"Vlucht toegevoegd.\n{mijnKeuzes}";
@@ -174,7 +175,7 @@ static class VluchtMenu
         if (gekozenVliegtuig is null)
             return "Vlucht niet aangepast; er is geen vliegtuig gekozen.";
 
-        string vliegtuigModelInput = gekozenVliegtuig.Staartnummer;
+        string staartnummerInput = gekozenVliegtuig.Staartnummer;
         mijnKeuzes += $"  Vliegtuig: {gekozenVliegtuig.Staartnummer}\n";
     
         ToonVlucht(mijnKeuzes, currentFlight);
@@ -248,7 +249,7 @@ static class VluchtMenu
         if (Console.ReadLine()?.Trim().ToLowerInvariant() != "j")
             return "Vlucht niet aangepast; bevestiging geannuleerd.";
 
-        if (CheckFlight(vliegtuigModelInput, vertrekAfkortingInput, aankomstAfkortingInput, vertrekDatum, vertrekTijd, vertraging, nieuweVluchtNummerInput, nieuwePrijsNummerInput, id, out VluchtModel flight))
+        if (CheckFlight(staartnummerInput, vertrekAfkortingInput, aankomstAfkortingInput, vertrekDatum, vertrekTijd, vertraging, nieuweVluchtNummerInput, nieuwePrijsNummerInput, id, out VluchtModel flight))
         {
             if (vluchtLogic.Update(flight))
             {
@@ -262,16 +263,16 @@ static class VluchtMenu
         return "Vlucht niet aangepast; er ging iets fout.";
     }
 
-    private static bool CheckFlight(string vliegtuigModelInput, string vertrekAfkortingInput, string aankomstAfkortingInput,
+    private static bool CheckFlight(string staartnummerInput, string vertrekAfkortingInput, string aankomstAfkortingInput,
         string vertrekDatum, string vertrekTijd, string vertraging, string vluchtNummerInput, string prijsNummerInput, int id,
         out VluchtModel flight)
     {
         bool isValid = true;
-        List<VliegtuigModel> gevondenVliegtuigen = new List<VliegtuigModel>();
-        string gezochtVliegtuigModel = vliegtuigModelInput.Trim().ToLower();
-        foreach (VliegtuigModel vliegtuig in vliegtuigLogic.GetAll())
+        List<VliegtuigenModel> gevondenVliegtuigen = new List<VliegtuigenModel>();
+        string gezochtStaartnummer = staartnummerInput.Trim().ToLower();
+        foreach (VliegtuigenModel vliegtuig in vliegtuigenLogic.GetAll())
         {
-            if (vliegtuig.Model.ToLower() == gezochtVliegtuigModel)
+            if (vliegtuig.Staartnummer.ToLower() == gezochtStaartnummer)
             {
                 gevondenVliegtuigen.Add(vliegtuig);
             }
@@ -305,7 +306,7 @@ static class VluchtMenu
 
         if (gevondenVliegtuigen.Count != 1)
         {
-            Console.WriteLine("Voer een bestaand en uniek vliegtuigmodel in.");
+            Console.WriteLine("Voer een bestaand en uniek staartnummer in.");
             isValid = false;
         }
 
@@ -382,7 +383,7 @@ static class VluchtMenu
         }
         if (mijnKeuzes != "")
         {
-            Console.WriteLine("Gekozen wijzigingen:");
+            Console.WriteLine("Gekozen wijzigingen");
             Console.WriteLine(mijnKeuzes);
         }
     }

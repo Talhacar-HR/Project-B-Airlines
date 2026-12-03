@@ -1,6 +1,7 @@
 static class FlightOverview
 {
     static private FlightLogic flightLogic = new FlightLogic();
+    static private DrawTableLogic drawTableLogic = new DrawTableLogic();
 
     public static string Start()
     {
@@ -19,8 +20,8 @@ static class FlightOverview
             CreateMenuChoices("vliegveld", departureCountry),
             mijnKeuzes);
         if (departureAirport == null) {return $"Er zijn geen steden beschikbaar in {departureCountry}.";}
-        string departureCity = departureAirport.Split(" : ")[0];
-        mijnKeuzes += $", {departureAirport.Split(" : ")[1]}\n";
+        string departureCity = departureAirport.Split(" - ")[1];
+        mijnKeuzes += $", {departureAirport.Split(" - ")[1]}\n";
 
         string? arrivalCountry = SelectMenuChoice(
             "Kies het land van aankomst:",
@@ -34,8 +35,8 @@ static class FlightOverview
             CreateMenuChoices("vliegveld", arrivalCountry),
             mijnKeuzes);
         if (arrivalAirport == null) {return $"Er zijn geen steden beschikbaar in {arrivalCountry}.";}
-        string arrivalCity = arrivalAirport.Split(" : ")[0];
-        mijnKeuzes += $", {arrivalAirport.Split(" : ")[1]}\n";
+        string arrivalCity = arrivalAirport.Split(" - ")[1];
+        mijnKeuzes += $", {arrivalAirport.Split(" - ")[1]}\n";
 
         List<FlightModel> flights = GetSpecificFlight(
             departureCity,
@@ -69,15 +70,23 @@ static class FlightOverview
 
         Menu.PrintTitel();
 
-        string statement = "Welke vlucht wilt u selecteren?";
-        statement += "\n  Vluchtnummer | Vertrek | Bestemming | Datum | Vertrektijd | Prijs";
-        statement += "\n---------------+---------+------------+-------+-------------+------";
-
-        List<string> allFlights = [];
+        List<List<string>> flightData = [];
+        flightData.Add(["Vluchtnummer", "Vertrek", "Bestemming", "Datum", "Vertrektijd", "Prijs"]);
         foreach (FlightModel flight in flights)
         {
-            allFlights.Add($"{flight.FlightNumber} | {flight.Origin} | {flight.Destination} | {flight.DepartureDate} | {flight.DepartureTime} | {PrijsLogic.FormatBedrag(flight.Price)}");
+            flightData.Add([
+                $"{flight.FlightNumber}",
+                flight.Origin,
+                flight.Destination,
+                flight.DepartureDate,
+                flight.DepartureTime,
+                PrijsLogic.FormatBedrag(flight.Price)
+            ]);
         }
+
+        var table = drawTableLogic.DrawTable(flightData, "vlucht");
+        string statement = $"Welke vlucht wilt u selecteren?{table.Header}";
+        List<string> allFlights = table.Rows;
 
         string? flightNumberInput = SelectMenuChoice(statement, allFlights, mijnKeuzes);
         if (flightNumberInput == null)
