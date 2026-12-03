@@ -6,14 +6,14 @@ public class VliegtuigenLogic
     {
     }
 
-    public List<VliegtuigenModel> GetAll()
-    {
-        return _access.GetAll();
-    }
-
     public void Add(VliegtuigenModel plane)
     {
         _access.Add(plane);
+    }
+
+    public bool Update(VliegtuigenModel plane)
+    {
+        return _access.Update(plane);
     }
 
     public bool CheckStaartnummer(string staartnummer)
@@ -21,8 +21,13 @@ public class VliegtuigenLogic
         return _access.CheckStaartNummer(staartnummer);
     }
 
-    public bool Update(VliegtuigenModel plane)
+    public List<VliegtuigenModel> GetAll()
     {
-        return _access.Update(plane);
+        return _access.GetAll();
+    }
+
+    public bool IsInFlight(VliegtuigenModel currentPlane)
+    {
+        return _access.IsInFlight(currentPlane);
     }
 }

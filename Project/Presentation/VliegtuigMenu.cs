@@ -120,6 +120,9 @@ static class VliegtuigMenu
         }
         int id = currentPlane.ID;
 
+        if (vliegtuigenLogic.IsInFlight(currentPlane))
+            return "Dit vliegtuig heeft een toegewezen vlucht; aanpassen is momenteel niet mogelijk.";
+
         ToonVliegtuig(currentPlane, mijnKeuzes);
         VliegtuigModel? gekozenModel = KeuzeMenu.KiesVliegtuigModel(currentPlane.VliegtuigID, aanpassen: true);
         if (gekozenModel is null)
