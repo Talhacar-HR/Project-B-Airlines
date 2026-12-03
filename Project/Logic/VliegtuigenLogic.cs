@@ -20,4 +20,9 @@ public class VliegtuigenLogic
     {
         return _access.CheckStaartNummer(staartnummer);
     }
+
+    public bool Update(VliegtuigenModel plane)
+    {
+        return _access.Update(plane);
+    }
 }

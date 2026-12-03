@@ -33,4 +33,14 @@ public class VliegtuigenAccess
 
         connection.Execute(sql, plane);
     }
+
+    public bool Update(VliegtuigenModel plane)
+    {
+        string sql = $"UPDATE {Table} SET VliegtuigID = @VliegtuigID, Staartnummer = @Staartnummer, HuidigeLocatie = @HuidigeLocatie WHERE ID = @ID";
+        using SqliteConnection connection = new($"Data Source={DatabaseLoc}");
+
+        int rowsAffected = connection.Execute(sql, plane);
+
+        return rowsAffected >= 1;
+    }
 }

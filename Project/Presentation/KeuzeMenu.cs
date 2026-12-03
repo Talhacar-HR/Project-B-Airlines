@@ -18,7 +18,11 @@ static class KeuzeMenu
         return ToonKeuzemenu(
             titel,
             vliegtuigen,
-            vliegtuig => $"{vliegtuig.Staartnummer} ({vliegtuigLogic.GetById(vliegtuig.VliegtuigID).Model})",
+            vliegtuig =>
+            {
+                VliegtuigModel? model = vliegtuigLogic.GetById(vliegtuig.VliegtuigID);
+                return $"{vliegtuig.Staartnummer} ({model?.Model ?? "Onbekend"})";
+            },
             selectedIndex);
     }
 

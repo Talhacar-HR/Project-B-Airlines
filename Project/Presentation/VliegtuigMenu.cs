@@ -20,8 +20,8 @@ static class VliegtuigMenu
                 feedback = VliegtuigenMenu.Overzicht();
             else if (menuInput == "3")
                 feedback = Toevoegen();
-            //else if (menuInput == "4")
-            //    feedback = Aanpassen();
+            else if (menuInput == "4")
+                feedback = Aanpassen();
             else if (menuInput == "0")
                 menuRunning = false;
             else
@@ -96,7 +96,7 @@ static class VliegtuigMenu
         VliegveldModel? huidigeLocatie = KeuzeMenu.KiesVliegveld("vertrekvliegveld");
         if (huidigeLocatie is null)
             return "Geen vertrekvliegveld gekozen; vlucht niet toegevoegd.";
-        mijnKeuzes += $"\nGekozen huidige locatie: {huidigeLocatie.Naam}, {huidigeLocatie.Stad}";
+        mijnKeuzes += $"\nGekozen locatie: {huidigeLocatie.Naam}, {huidigeLocatie.Stad}";
 
         if (CheckPlane(gekozenVliegtuig.ID, staartnummer, huidigeLocatie.ID, 0, out VliegtuigenModel plane))
         {
@@ -109,7 +109,6 @@ static class VliegtuigMenu
         }
     }
 
-    /*
     public static string Aanpassen()
     {
         string mijnKeuzes = "";
@@ -117,33 +116,47 @@ static class VliegtuigMenu
         VliegtuigenModel? currentPlane = KeuzeMenu.KiesVliegtuig(aanpassen: true);
         if (currentPlane is null)
         {
-            return "";
+            return "Geen vliegtuig gekozen; er zijn geen wijzigingen aangebracht.";
         }
         int id = currentPlane.ID;
 
         ToonVliegtuig(currentPlane, mijnKeuzes);
-        VliegtuigenModel? gekozenModel = KeuzeMenu.KiesVliegtuig(currentPlane.ID, aanpassen: true);
+        VliegtuigModel? gekozenModel = KeuzeMenu.KiesVliegtuigModel(currentPlane.VliegtuigID, aanpassen: true);
         if (gekozenModel is null)
             return "Vliegtuig niet aangepast; er is geen model gekozen.";
-        string model = gekozenModel.Staartnummer;
-        mijnKeuzes += $"Gekozen model: {model}\n";
+        mijnKeuzes += $"  Gekozen model: {gekozenModel.Model} ({gekozenModel.Merk})\n";
 
         ToonVliegtuig(currentPlane, mijnKeuzes);
-        string merk = Invoer.VraagTotGeldig(
-            $"Mogelijk nieuw merk [{currentPlane.Merk}]: ",
-            input => string.IsNullOrWhiteSpace(input) || vliegtuigLogic.IsValidMerk(input),
-            "Merk is verplicht.");
-        if (string.IsNullOrWhiteSpace(merk)) merk = currentPlane.Merk;
-        mijnKeuzes += $"Gekozen merk: {merk}\n";
+        string staartnummerInput = Invoer.VraagTotGeldig(
+            $"Mogelijk nieuw staartnummer [{currentPlane.Staartnummer}]: ",
+            input => string.IsNullOrWhiteSpace(input)
+                || input.Trim().Equals(currentPlane.Staartnummer, StringComparison.OrdinalIgnoreCase)
+                || !vliegtuigenLogic.CheckStaartnummer(input.Trim().ToUpperInvariant()),
+            "Dit staartnummer bestaat al."
+        );
+        string staartnummer = string.IsNullOrWhiteSpace(staartnummerInput)
+            ? currentPlane.Staartnummer
+            : staartnummerInput.Trim().ToUpperInvariant();
+        mijnKeuzes += $"  Gekozen staartnummer: {staartnummer}\n";
+
+        ToonVliegtuig(currentPlane, mijnKeuzes);
+        VliegveldModel? huidigeLocatie = KeuzeMenu.KiesVliegveld(
+            "huidige locatie",
+            currentPlane.HuidigeLocatie,
+            aanpassen: true
+        );
+        if (huidigeLocatie is null)
+            return "Vliegtuig niet aangepast; er is geen huidige locatie gekozen.";
+        mijnKeuzes += $"  Gekozen huidige locatie: {huidigeLocatie.Naam}, {huidigeLocatie.Stad}";
 
         ToonVliegtuig(currentPlane, mijnKeuzes);
         Console.WriteLine("Wilt u deze aanpassingen bevestigen? (J/N)");
         if (Console.ReadLine()?.Trim().ToLowerInvariant() != "j")
             return "Vliegtuig niet aangepast; bevestiging geannuleerd.";
 
-        if (CheckPlane(baggageRuimteInput, model, merk, id, out VliegtuigModel plane))
+        if (CheckPlane(gekozenModel.ID, staartnummer, huidigeLocatie.ID, id, out VliegtuigenModel plane))
         {
-            if (vliegtuigLogic.Update(plane))
+            if (vliegtuigenLogic.Update(plane))
             {
                 return $"Vliegtuig aangepast.\n{mijnKeuzes}";
             }
@@ -154,7 +167,6 @@ static class VliegtuigMenu
         }
         return "Vliegtuig niet aangepast; er ging iets fout.";
     }
-    */
 
     private static bool CheckPlane(int vliegtuigModelId, string staartnummer, int huidigeLocatie, int id, out VliegtuigenModel plane)
     {
@@ -174,10 +186,14 @@ static class VliegtuigMenu
 
     private static void ToonVliegtuig(VliegtuigenModel vliegtuig, string mijnKeuzes)
     {
+        VliegveldModel? vliegveld = vliegveldLogic.GetById(vliegtuig.HuidigeLocatie);
+        VliegtuigModel? vliegtuigM = vliegtuigLogic.GetById(vliegtuig.VliegtuigID);
+
         Menu.PrintTitel();
-        Console.WriteLine("Gevonden vliegtuig:");
+        Console.WriteLine("Gekozen vliegtuig:");
+        Console.WriteLine($"  Model:            {vliegtuigM?.Model ?? "Onbekend"}");
         Console.WriteLine($"  Staartnummer:     {vliegtuig.Staartnummer}");
-        Console.WriteLine($"  Huidige Locatie:  {vliegtuig.HuidigeLocatie}");
+        Console.WriteLine($"  Huidige locatie:  {vliegveld?.Naam ?? "Onbekend"}, {vliegveld?.Stad ?? "Onbekend"}");
         Console.WriteLine("");
         if (mijnKeuzes != "")
         {
