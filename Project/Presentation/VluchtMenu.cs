@@ -4,6 +4,7 @@ static class VluchtMenu
     static private VliegtuigLogic vliegtuigLogic = new VliegtuigLogic();
     static private VliegtuigenLogic vliegtuigenLogic = new VliegtuigenLogic();
     static private VliegveldLogic vliegveldLogic = new VliegveldLogic();
+    static private DrawTableLogic drawTableLogic = new DrawTableLogic();
 
     public static void Start()
     {
@@ -75,7 +76,18 @@ static class VluchtMenu
             return "Geen vluchten gevonden.";
         }
 
-        string allFlights = "";
+        List<List<string>> flightData = [];
+        flightData.Add([
+            "Vluchtnummer",
+            "Vliegtuigmodel",
+            "Staartnummer",
+            "Vertrekvliegveld",
+            "Aankomstvliegveld",
+            "Vertrekdatum",
+            "Vertrektijd",
+            "Vertraging"
+        ]);
+
         foreach (VluchtModel flight in flights)
         {
             VliegtuigenModel? vliegtuig = vliegtuigen.Find(item => item.ID == flight.VliegtuigenID);
@@ -84,9 +96,20 @@ static class VluchtMenu
                 : vliegtuigLogic.GetById(vliegtuig.VliegtuigID);
             VliegveldModel? vertrekVliegveld = vliegveldLogic.GetById(flight.VertrekLocatie);
             VliegveldModel? aankomstVliegveld = vliegveldLogic.GetById(flight.AankomstLocatie);
-            allFlights += $"Vliegtuigmodel: {vliegtuigModel?.Model ?? "Onbekend"}, Vertrekvliegveld: {vertrekVliegveld?.Afkorting ?? "Onbekend"}, Aankomstvliegveld: {aankomstVliegveld?.Afkorting ?? "Onbekend"}, Vertrek datum: {flight.VertrekDatum}, Vertrek tijd: {flight.VertrekTijd}, Vertraging (HH:mm): {flight.Vertraging}, Vluchtnummer: {flight.VluchtNummer}\n";
+            flightData.Add([
+                $"{flight.VluchtNummer}",
+                vliegtuigModel?.Model ?? "Onbekend",
+                vliegtuig?.Staartnummer ?? "Onbekend",
+                vertrekVliegveld?.Naam ?? "Onbekend",
+                aankomstVliegveld?.Naam ?? "Onbekend",
+                flight.VertrekDatum,
+                flight.VertrekTijd,
+                flight.Vertraging
+            ]);
         }
-        return allFlights;
+
+        var table = drawTableLogic.DrawTable(flightData, "vluchtbeheer");
+        return table.Header + "\n" + string.Join("\n", table.Rows);
     }
 
     public static string Toevoegen()
