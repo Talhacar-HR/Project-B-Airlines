@@ -39,7 +39,6 @@ static class FlightOverview
         mijnKeuzes += $", {arrivalAirport.Split(" - ")[1]}\n";
 
         List<FlightModel> flights = GetSpecificFlight(
-            arrivalCity,
             departureAirport,
             arrivalAirport,
             mijnKeuzes,
