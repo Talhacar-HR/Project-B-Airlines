@@ -56,4 +56,14 @@ public class VliegveldAccess
 
         return airports[0];
     }
+    public bool Deactiveer(int id)
+    {
+        string sql = $"UPDATE {Table} SET Actief = 0 WHERE ID = @Id"; 
+        // update het vliegveld tabel door het op inactief te zetten, aan de hand van het id
+        SqliteConnection connection = new($"Data Source={DatabaseLoc}");
+
+        int rowsAffected = connection.Execute(sql, new{Id = id}); // voert de query uit
+
+        return rowsAffected >= 1; // geeft true terug als >= aan 1
+    }
 }
