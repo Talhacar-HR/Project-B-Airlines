@@ -10,8 +10,8 @@ public class VluchtOverzichtAccess
         string sql = @"
             SELECT Vlucht.ID AS ID, Vlucht.VliegtuigID AS VliegtuigID,
                 Vlucht.VluchtNummer AS FlightNumber,
-                Vertrek.Stad AS Origin,
-                Aankomst.Stad AS Destination,
+                Vertrek.Stad || ' - ' || Vertrek.Naam AS Origin,
+                Aankomst.Stad || ' - ' || Aankomst.Naam AS Destination,
                 Vlucht.VertrekDatum AS DepartureDate,
                 Vlucht.VertrekTijd AS DepartureTime,
                 Vlucht.Prijs AS Price
@@ -28,8 +28,8 @@ public class VluchtOverzichtAccess
         string sql = @"
             SELECT vlucht.ID as ID, Vlucht.VliegtuigID AS VliegtuigID,
                 vlucht.VluchtNummer AS FlightNumber,
-                Vertrek.Stad AS Origin,
-                Aankomst.Stad AS Destination,
+                Vertrek.Stad || ' - ' || Vertrek.Naam AS Origin,
+                Aankomst.Stad || ' - ' || Aankomst.Naam AS Destination,
                 Vlucht.VertrekDatum AS DepartureDate,
                 Vlucht.VertrekTijd AS DepartureTime,
                 Vlucht.Prijs AS Price
@@ -57,10 +57,12 @@ public class VluchtOverzichtAccess
     public List<string> GetAirportsByCountry(string country)
     {
         string sql = @"
-            SELECT DISTINCT Stad || ' : ' || Naam
+            SELECT DISTINCT Stad || ' - ' || Naam AS Airport
             FROM Vliegveld
-            WHERE Land = @Land AND Stad IS NOT NULL AND TRIM(Stad) != ''
-            ORDER BY Stad";
+            WHERE Land = @Land
+                AND Stad IS NOT NULL AND TRIM(Stad) != ''
+                AND Naam IS NOT NULL AND TRIM(Naam) != ''
+            ORDER BY Airport";
         using SqliteConnection connection = new($"Data Source={DatabaseLoc}");
 
         return connection.Query<string>(sql, new { Land = country }).ToList();
