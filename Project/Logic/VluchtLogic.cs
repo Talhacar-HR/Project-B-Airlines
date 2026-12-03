@@ -35,9 +35,9 @@ public class VluchtLogic
         return _access.Exists(id);
     }
 
-    public bool IsValidVliegtuigID(int vliegtuigID)
+    public bool IsValidVliegtuigenID(int vliegtuigenID)
     {
-        return _vliegtuigLogic.Exists(vliegtuigID);
+        return _vliegtuigLogic.Exists(vliegtuigenID);
     }
 
     public bool IsValidVertrekLocatie(int vertrekLocatie)

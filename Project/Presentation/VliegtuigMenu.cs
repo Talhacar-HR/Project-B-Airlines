@@ -1,21 +1,26 @@
 static class VliegtuigMenu
 {
     static private VliegtuigLogic vliegtuigLogic = new VliegtuigLogic();
+    static private VliegtuigenLogic vliegtuigenLogic = new VliegtuigenLogic();
+    static private VliegveldLogic vliegveldLogic = new VliegveldLogic();
 
     public static void Start()
     {
         string feedback = "";
+        string[] menuOptions = { "1 - Vliegtuig Modellen Overzicht", "2 - Vliegtuigen Overzicht", "3 - Toevoegen", "4 - Aanpassen", "0 - Terug" };
 
         bool menuRunning = true;
         while (menuRunning)
         {
-            string menuInput = MenuOptions(feedback);
+            string menuInput = MenuOptions(feedback, menuOptions);
 
             if (menuInput == "1")
-                feedback = StoelMenu.Overzicht();
+                feedback = Overzicht();
             else if (menuInput == "2")
-                feedback = Toevoegen();
+                feedback = VliegtuigenMenu.Overzicht();
             else if (menuInput == "3")
+                feedback = Toevoegen();
+            else if (menuInput == "4")
                 feedback = Aanpassen();
             else if (menuInput == "0")
                 menuRunning = false;
@@ -24,9 +29,8 @@ static class VliegtuigMenu
         }
     }
 
-    public static string MenuOptions(string feedback)
+    public static string MenuOptions(string feedback, string[] menuOptions)
     {
-        string[] menuOptions = { "1 - Vliegtuigmodellen Overzicht", "2 - Toevoegen", "3 - Aanpassen", "0 - Terug" };
         int selectedIndex = 0;
 
         while (true)
@@ -64,22 +68,39 @@ static class VliegtuigMenu
         }
     }
 
+    public static string Overzicht()
+    {
+        // deze is voor jou Ahmet-Enes
+        return "Deze functie is nog niet geimplementeerd.";
+    }
+
     public static string Toevoegen()
     {
         string mijnKeuzes = "";
-        Console.Write("Model: ");
-        string model = Console.ReadLine() ?? "";
-        mijnKeuzes += $"Gekozen model: {model}\n";
-        Console.Write("Merk: ");
-        string merk = Console.ReadLine() ?? "";
-        mijnKeuzes += $"Gekozen merk: {merk}\n";
-        Console.Write("Bagageruimte: ");
-        string baggageRuimteInput = Console.ReadLine() ?? "";
-        mijnKeuzes += $"Gekozen bagageruimte: {baggageRuimteInput}\n";
 
-        if (CheckPlane(baggageRuimteInput, model, merk, 0, out VliegtuigModel plane))
+        Menu.PrintTitel(mijnKeuzes);
+        VliegtuigModel? gekozenVliegtuig = KeuzeMenu.KiesVliegtuigModel();
+        if (gekozenVliegtuig is null)
+            return "Vlucht niet aangepast; er is geen vliegtuig gekozen.";
+        mijnKeuzes += $"Gekozen model: {gekozenVliegtuig.Model}";
+
+        Menu.PrintTitel(mijnKeuzes);
+        string staartnummer = Invoer.VraagTotGeldig(
+            "Staartnummer: ",
+            input => !vliegtuigenLogic.CheckStaartnummer(input.ToUpper()),
+            "Dit staartnummer bestaat al!"
+        );
+        mijnKeuzes += $"\nGekozen staartnummer: {staartnummer}";
+
+        Menu.PrintTitel(mijnKeuzes);
+        VliegveldModel? huidigeLocatie = KeuzeMenu.KiesVliegveld("vertrekvliegveld");
+        if (huidigeLocatie is null)
+            return "Geen vertrekvliegveld gekozen; vlucht niet toegevoegd.";
+        mijnKeuzes += $"\nGekozen locatie: {huidigeLocatie.Naam}, {huidigeLocatie.Stad}";
+
+        if (CheckPlane(gekozenVliegtuig.ID, staartnummer, huidigeLocatie.ID, 0, out VliegtuigenModel plane))
         {
-            vliegtuigLogic.Add(plane);
+            vliegtuigenLogic.Add(plane);
             return $"Vliegtuig toegevoegd.\n{mijnKeuzes}";
         }
         else
@@ -92,45 +113,53 @@ static class VliegtuigMenu
     {
         string mijnKeuzes = "";
 
-        VliegtuigModel? currentPlane = KeuzeMenu.KiesVliegtuig(aanpassen: true);
+        VliegtuigenModel? currentPlane = KeuzeMenu.KiesVliegtuig(aanpassen: true);
         if (currentPlane is null)
         {
-            return "";
+            return "Geen vliegtuig gekozen; er zijn geen wijzigingen aangebracht.";
         }
         int id = currentPlane.ID;
 
+        if (vliegtuigenLogic.IsInFlight(currentPlane))
+            return "Dit vliegtuig heeft een toegewezen vlucht; aanpassen is momenteel niet mogelijk.";
+
         ToonVliegtuig(currentPlane, mijnKeuzes);
-        VliegtuigModel? gekozenModel = KeuzeMenu.KiesVliegtuig(currentPlane.ID, aanpassen: true);
+        VliegtuigModel? gekozenModel = KeuzeMenu.KiesVliegtuigModel(currentPlane.VliegtuigID, aanpassen: true);
         if (gekozenModel is null)
             return "Vliegtuig niet aangepast; er is geen model gekozen.";
-        string model = gekozenModel.Model;
-        mijnKeuzes += $"Gekozen model: {model}\n";
+        mijnKeuzes += $"  Gekozen model: {gekozenModel.Model} ({gekozenModel.Merk})\n";
 
         ToonVliegtuig(currentPlane, mijnKeuzes);
-        string merk = Invoer.VraagTotGeldig(
-            $"Mogelijk nieuw merk [{currentPlane.Merk}]: ",
-            input => string.IsNullOrWhiteSpace(input) || vliegtuigLogic.IsValidMerk(input),
-            "Merk is verplicht.");
-        if (string.IsNullOrWhiteSpace(merk)) merk = currentPlane.Merk;
-        mijnKeuzes += $"Gekozen merk: {merk}\n";
+        string staartnummerInput = Invoer.VraagTotGeldig(
+            $"Mogelijk nieuw staartnummer [{currentPlane.Staartnummer}]: ",
+            input => string.IsNullOrWhiteSpace(input)
+                || input.Trim().Equals(currentPlane.Staartnummer, StringComparison.OrdinalIgnoreCase)
+                || !vliegtuigenLogic.CheckStaartnummer(input.Trim().ToUpperInvariant()),
+            "Dit staartnummer bestaat al."
+        );
+        string staartnummer = string.IsNullOrWhiteSpace(staartnummerInput)
+            ? currentPlane.Staartnummer
+            : staartnummerInput.Trim().ToUpperInvariant();
+        mijnKeuzes += $"  Gekozen staartnummer: {staartnummer}\n";
 
         ToonVliegtuig(currentPlane, mijnKeuzes);
-        string baggageRuimteInput = Invoer.VraagTotGeldig(
-            $"Mogelijk nieuwe bagageruimte [{currentPlane.BaggageRuimte}]: ",
-            input => string.IsNullOrWhiteSpace(input) ||
-                (int.TryParse(input, out int baggageRuimte) && vliegtuigLogic.IsValidBaggageRuimte(baggageRuimte)),
-            "Bagageruimte moet een geldig getal van nul of hoger zijn.");
-        if (string.IsNullOrWhiteSpace(baggageRuimteInput)) baggageRuimteInput = currentPlane.BaggageRuimte.ToString();
-        mijnKeuzes += $"Gekozen bagageruimte: {baggageRuimteInput}\n";
+        VliegveldModel? huidigeLocatie = KeuzeMenu.KiesVliegveld(
+            "huidige locatie",
+            currentPlane.HuidigeLocatie,
+            aanpassen: true
+        );
+        if (huidigeLocatie is null)
+            return "Vliegtuig niet aangepast; er is geen huidige locatie gekozen.";
+        mijnKeuzes += $"  Gekozen huidige locatie: {huidigeLocatie.Naam}, {huidigeLocatie.Stad}";
 
         ToonVliegtuig(currentPlane, mijnKeuzes);
         Console.WriteLine("Wilt u deze aanpassingen bevestigen? (J/N)");
         if (Console.ReadLine()?.Trim().ToLowerInvariant() != "j")
             return "Vliegtuig niet aangepast; bevestiging geannuleerd.";
 
-        if (CheckPlane(baggageRuimteInput, model, merk, id, out VliegtuigModel plane))
+        if (CheckPlane(gekozenModel.ID, staartnummer, huidigeLocatie.ID, id, out VliegtuigenModel plane))
         {
-            if (vliegtuigLogic.Update(plane))
+            if (vliegtuigenLogic.Update(plane))
             {
                 return $"Vliegtuig aangepast.\n{mijnKeuzes}";
             }
@@ -142,40 +171,32 @@ static class VliegtuigMenu
         return "Vliegtuig niet aangepast; er ging iets fout.";
     }
 
-    private static bool CheckPlane(string baggageRuimteInput, string model, string merk, int id, out VliegtuigModel plane)
+    private static bool CheckPlane(int vliegtuigModelId, string staartnummer, int huidigeLocatie, int id, out VliegtuigenModel plane)
     {
         bool isValid = true;
-        bool hasBaggageRuimte = int.TryParse(baggageRuimteInput, out int baggageRuimte);
 
-        if (!vliegtuigLogic.IsValidModel(model))
-        {
-            Console.WriteLine("Model is verplicht.");
+        if (!vliegtuigLogic.Exists(vliegtuigModelId))
             isValid = false;
-        }
 
-        if (!vliegtuigLogic.IsValidMerk(merk))
-        {
-            Console.WriteLine("Merk is verplicht.");
+        if (vliegveldLogic.GetById(huidigeLocatie) is VliegveldModel gekozenVliegveld)
+            huidigeLocatie = gekozenVliegveld.ID;
+        else
             isValid = false;
-        }
 
-        if (!hasBaggageRuimte || !vliegtuigLogic.IsValidBaggageRuimte(baggageRuimte))
-        {
-            Console.WriteLine("Bagageruimte moet een geldig getal van nul of hoger zijn.");
-            isValid = false;
-        }
-
-        plane = new VliegtuigModel(id, baggageRuimte, model, merk);
+        plane = new VliegtuigenModel(id, vliegtuigModelId, staartnummer, huidigeLocatie);
         return isValid;
     }
 
-    private static void ToonVliegtuig(VliegtuigModel vliegtuig, string mijnKeuzes)
+    private static void ToonVliegtuig(VliegtuigenModel vliegtuig, string mijnKeuzes)
     {
+        VliegveldModel? vliegveld = vliegveldLogic.GetById(vliegtuig.HuidigeLocatie);
+        VliegtuigModel? vliegtuigM = vliegtuigLogic.GetById(vliegtuig.VliegtuigID);
+
         Menu.PrintTitel();
-        Console.WriteLine("Gevonden vliegtuig:");
-        Console.WriteLine($"  Merk:         {vliegtuig.Merk}");
-        Console.WriteLine($"  Model:        {vliegtuig.Model}");
-        Console.WriteLine($"  Bagageruimte: {vliegtuig.BaggageRuimte}");
+        Console.WriteLine("Gekozen vliegtuig:");
+        Console.WriteLine($"  Model:            {vliegtuigM?.Model ?? "Onbekend"}");
+        Console.WriteLine($"  Staartnummer:     {vliegtuig.Staartnummer}");
+        Console.WriteLine($"  Huidige locatie:  {vliegveld?.Naam ?? "Onbekend"}, {vliegveld?.Stad ?? "Onbekend"}");
         Console.WriteLine("");
         if (mijnKeuzes != "")
         {

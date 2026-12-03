@@ -38,22 +38,4 @@ public class VliegtuigAccess
 
         return planes[0];
     }
-
-    public void Add(VliegtuigModel plane)
-    {
-        string sql = $"INSERT INTO {Table} (BaggageRuimte, Model, Merk) VALUES (@BaggageRuimte, @Model, @Merk)";
-        SqliteConnection connection = new($"Data Source={DatabaseLoc}");
-
-        connection.Execute(sql, plane);
-    }
-
-    public bool Update(VliegtuigModel plane)
-    {
-        string sql = $"UPDATE {Table} SET BaggageRuimte = @BaggageRuimte, Model = @Model, Merk = @Merk WHERE ID = @ID";
-        SqliteConnection connection = new($"Data Source={DatabaseLoc}");
-
-        int rowsAffected = connection.Execute(sql, plane);
-
-        return rowsAffected >= 1;
-    }
 }

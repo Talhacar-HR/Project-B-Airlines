@@ -131,7 +131,7 @@ static class Menu
         return "";
     }
 
-    public static void PrintTitel()
+    public static void PrintTitel(string mijnKeuzes = "")
     {
         try
         {
@@ -144,5 +144,10 @@ static class Menu
          █ ▀▄ █   █  █ ▄  █ ▄ █▀▀▀▀  █  ▀ █  █  ▄▀▀█  █ █ █      █▀▀▀█  █   █  ▀  █   █  █   █ █▀▀▀▀  ▀▀▄
          ▀  ▀  ▀▀▀    ▀    ▀   ▀▀▀  ▀▀▀    ▀▀ ▀  ▀▀ ▀ ▀ ▀ ▀      ▀   ▀ ▀▀▀ ▀▀▀   ▀▀▀ ▀▀▀ ▀   ▀  ▀▀▀  ▀▀▀
         ");
+        if (mijnKeuzes != "")
+        {
+            Console.WriteLine(mijnKeuzes);
+            Console.WriteLine("");
+        }
     }
 }
