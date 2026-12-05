@@ -5,6 +5,7 @@ static class VluchtMenu
     static private VliegtuigenLogic vliegtuigenLogic = new VliegtuigenLogic();
     static private VliegveldLogic vliegveldLogic = new VliegveldLogic();
     static private DrawTableLogic drawTableLogic = new DrawTableLogic();
+    static private PrijsLogic prijsLogic = new PrijsLogic();
 
     public static void Start()
     {
@@ -169,16 +170,16 @@ static class VluchtMenu
         mijnKeuzes += $"Gekozen vluchtnummer: {vluchtNummerInput}\n";
 
         ToonVlucht(mijnKeuzes);
-        string prijsNummerInput = Invoer.VraagTotGeldig(
-            "Prijs: ",
-            input => double.TryParse(input, out double prijs) && double.IsFinite(prijs) && prijs >= 0,
-            "Voer een geldige prijs van nul of hoger in.");
-        mijnKeuzes += $"Gekozen prijs: {prijsNummerInput}";
+        string vluchtduurInput = Invoer.VraagTotGeldig(
+            "Vluchtduur (uu:mm): ",
+            vluchtLogic.IsValidVluchtduur,
+            "De vluchtduur moet het formaat uu:mm hebben en tussen 00:30 en 20:00 liggen.");
+        mijnKeuzes += $"Gekozen vluchtduur: {vluchtduurInput}";
 
-        if (CheckFlight(staartnummerInput, vertrekAfkortingInput, aankomstAfkortingInput, vertrekDatum, vertrekTijd, vertraging, vluchtNummerInput, prijsNummerInput, 0, out VluchtModel flight))
+        if (CheckFlight(staartnummerInput, vertrekAfkortingInput, aankomstAfkortingInput, vertrekDatum, vertrekTijd, vertraging, vluchtNummerInput, vluchtduurInput, 0, out VluchtModel flight))
         {
             vluchtLogic.Add(flight);
-            return $"Vlucht toegevoegd.\n{mijnKeuzes}";
+            return $"Vlucht toegevoegd. Prijs vanaf {PrijsLogic.FormatBedrag(flight.Prijs)}.\n{mijnKeuzes}";
         }
         return "Vlucht niet toegevoegd; er ging iets fout.";
     }
@@ -262,14 +263,14 @@ static class VluchtMenu
         mijnKeuzes += $"  Vluchtnummer: {nieuweVluchtNummerInput}\n";
 
         ToonVlucht(mijnKeuzes, currentFlight);
-        string nieuwePrijsNummerInput = Invoer.VraagTotGeldig(
-            $"Nieuwe prijs [{currentFlight.Prijs}]: ",
-            input => string.IsNullOrWhiteSpace(input) ||
-                (double.TryParse(input, out double prijs) && double.IsFinite(prijs) && prijs >= 0),
-            "Voer een geldige prijs van nul of hoger in.");
-        if (string.IsNullOrWhiteSpace(nieuwePrijsNummerInput))
-            nieuwePrijsNummerInput = currentFlight.Prijs.ToString();
-        mijnKeuzes += $"  Prijs: {nieuwePrijsNummerInput}";
+        string huidigeVluchtduur = NaarUurMinuten(currentFlight.Vluchtduur);
+        string nieuweVluchtduurInput = Invoer.VraagTotGeldig(
+            $"Nieuwe vluchtduur [{huidigeVluchtduur}] (uu:mm): ",
+            input => (string.IsNullOrWhiteSpace(input) && currentFlight.Vluchtduur > 0) || vluchtLogic.IsValidVluchtduur(input),
+            "De vluchtduur moet het formaat uu:mm hebben en tussen 00:30 en 20:00 liggen.");
+        if (string.IsNullOrWhiteSpace(nieuweVluchtduurInput))
+            nieuweVluchtduurInput = huidigeVluchtduur;
+        mijnKeuzes += $"  Vluchtduur: {nieuweVluchtduurInput}";
 
         ToonVlucht(mijnKeuzes, currentFlight);
 
@@ -277,7 +278,7 @@ static class VluchtMenu
         if (Console.ReadLine()?.Trim().ToLowerInvariant() != "j")
             return "Vlucht niet aangepast; bevestiging geannuleerd.";
 
-        if (CheckFlight(staartnummerInput, vertrekAfkortingInput, aankomstAfkortingInput, vertrekDatum, vertrekTijd, vertraging, nieuweVluchtNummerInput, nieuwePrijsNummerInput, id, out VluchtModel flight))
+        if (CheckFlight(staartnummerInput, vertrekAfkortingInput, aankomstAfkortingInput, vertrekDatum, vertrekTijd, vertraging, nieuweVluchtNummerInput, nieuweVluchtduurInput, id, out VluchtModel flight))
         {
             if (vluchtLogic.Update(flight))
             {
@@ -292,7 +293,7 @@ static class VluchtMenu
     }
 
     private static bool CheckFlight(string staartnummerInput, string vertrekAfkortingInput, string aankomstAfkortingInput,
-        string vertrekDatum, string vertrekTijd, string vertraging, string vluchtNummerInput, string prijsNummerInput, int id,
+        string vertrekDatum, string vertrekTijd, string vertraging, string vluchtNummerInput, string vluchtduurInput, int id,
         out VluchtModel flight)
     {
         bool isValid = true;
@@ -327,7 +328,6 @@ static class VluchtMenu
         }
 
         bool hasVluchtNummer = int.TryParse(vluchtNummerInput, out int vluchtNummer);
-        bool hasPrijs = double.TryParse(prijsNummerInput, out double prijs);
         int vliegtuigID = gevondenVliegtuigen.Count == 1 ? gevondenVliegtuigen[0].ID : 0;
         int vertrekLocatie = gevondenVertrekVliegvelden.Count == 1 ? gevondenVertrekVliegvelden[0].ID : 0;
         int aankomstLocatie = gevondenAankomstVliegvelden.Count == 1 ? gevondenAankomstVliegvelden[0].ID : 0;
@@ -379,13 +379,16 @@ static class VluchtMenu
             isValid = false;
         }
 
-        if (!hasPrijs || !double.IsFinite(prijs) || prijs < 0)
+        if (!vluchtLogic.IsValidVluchtduur(vluchtduurInput))
         {
-            Console.WriteLine("Voer een geldige prijs van nul of hoger in.");
+            Console.WriteLine("De vluchtduur moet het formaat uu:mm hebben en tussen 00:30 en 20:00 liggen.");
             isValid = false;
         }
 
-        flight = new VluchtModel(id, vliegtuigID, vertrekLocatie, aankomstLocatie, vertrekDatum, vertrekTijd, vertraging, vluchtNummer, prijs);
+        // De prijs wordt berekend met de vluchtduur (vanaf-prijs, economy)
+        flight = new VluchtModel(id, vliegtuigID, vertrekLocatie, aankomstLocatie, vertrekDatum, vertrekTijd, vertraging, vluchtNummer);
+        flight.Vluchtduur = vluchtLogic.VluchtduurInMinuten(vluchtduurInput);
+        flight.Prijs = prijsLogic.BerekenVanafPrijs(flight);
         return isValid;
     }
 
@@ -410,7 +413,8 @@ static class VluchtMenu
             Console.WriteLine($"  Vertrekdatum:          {vlucht.VertrekDatum}");
             Console.WriteLine($"  Vertrektijd:           {vlucht.VertrekTijd}");
             Console.WriteLine($"  Vertraging:            {vlucht.Vertraging}");
-            Console.WriteLine($"  Prijs:                 {vlucht.Prijs}");
+            Console.WriteLine($"  Vluchtduur:            {NaarUurMinuten(vlucht.Vluchtduur)}");
+            Console.WriteLine($"  Prijs:                 vanaf {PrijsLogic.FormatBedrag(vlucht.Prijs)}");
             Console.WriteLine("");
         }
         if (mijnKeuzes != "")
@@ -418,5 +422,11 @@ static class VluchtMenu
             Console.WriteLine("Gekozen wijzigingen");
             Console.WriteLine(mijnKeuzes);
         }
+    }
+
+    // Minuten tonen als uu:mm, bv. 390 wordt 06:30
+    private static string NaarUurMinuten(int minuten)
+    {
+        return TimeSpan.FromMinutes(minuten).ToString(@"hh\:mm");
     }
 }
