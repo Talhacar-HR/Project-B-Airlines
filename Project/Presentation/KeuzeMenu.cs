@@ -70,18 +70,21 @@ static class KeuzeMenu
     public static VluchtModel? KiesVlucht(bool aanpassen = false)
     {
         List<VluchtModel> flights = vluchtLogic.GetAll();
-        List<VliegtuigModel> vliegtuigen = vliegtuigLogic.GetAll();
+        List<VliegtuigenModel> vliegtuigen = vliegtuigenLogic.GetAll();
         List<VliegveldModel> vliegvelden = vliegveldLogic.GetAll();
         Dictionary<int, string> flightLabels = new();
 
         foreach (VluchtModel flight in flights)
         {
-            VliegtuigModel? vliegtuig = vliegtuigen.Find(item => item.ID == flight.VliegtuigenID);
+            VliegtuigenModel? vliegtuig = vliegtuigen.Find(item => item.ID == flight.VliegtuigenID);
+            VliegtuigModel? vliegtuigModel = vliegtuig == null
+                ? null
+                : vliegtuigLogic.GetById(vliegtuig.VliegtuigID);
             VliegveldModel? vertrekVliegveld = vliegvelden.Find(item => item.ID == flight.VertrekLocatie);
             VliegveldModel? aankomstVliegveld = vliegvelden.Find(item => item.ID == flight.AankomstLocatie);
             flightLabels.Add(
                 flight.ID,
-                $"{flight.VluchtNummer} | {vliegtuig?.Model ?? "Onbekend"} | " +
+                $"{flight.VluchtNummer} | {vliegtuigModel?.Model ?? "Onbekend"} | " +
                 $"{vertrekVliegveld?.Naam ?? "Onbekend"} -> {aankomstVliegveld?.Naam ?? "Onbekend"} | " +
                 $"{flight.VertrekDatum} {flight.VertrekTijd}");
         }

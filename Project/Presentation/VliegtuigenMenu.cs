@@ -29,6 +29,7 @@ static class VliegtuigenMenu
         if (data.Count == 0)
             return "Geen vliegtuigen gevonden.";
 
-        return drawTableLogic.DrawTable(data, "vliegtuig");
+        var table = drawTableLogic.DrawTable(data, "vliegtuig");
+        return table.Header + "\n" + string.Join("\n", table.Rows);
     }
 }

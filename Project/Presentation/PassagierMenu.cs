@@ -163,6 +163,7 @@ static class VluchtBoeken
         Menu.PrintTitel();
         Console.WriteLine("Gekozen vlucht:");
         Console.WriteLine(gekozenVlucht);
+        Console.WriteLine("");
         if (mijnKeuzes != "")
         {
             Console.WriteLine("Nieuwe passagier:");
