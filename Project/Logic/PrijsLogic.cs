@@ -26,6 +26,34 @@ public class PrijsLogic
         return prijs;
     }
 
+    // Vluchtprijs = vluchtduur in minuten x prijs per minuut van de stoelklasse
+    public double BerekenVluchtPrijs(int minuten, double prijsPerMinuut)
+    {
+        if (minuten <= 0 || prijsPerMinuut < 0)
+            return 0;
+
+        return Math.Round(minuten * prijsPerMinuut, 2);
+    }
+
+    // "Vanaf"-prijs van een vlucht: met de goedkoopste stoelklasse (Economy)
+    public double BerekenVanafPrijs(VluchtModel vlucht)
+    {
+        if (vlucht == null)
+            return 0;
+
+        return BerekenVluchtPrijs(vlucht.Vluchtduur, GetLaagstePrijsPerMinuut());
+    }
+
+    // Laagste prijs per minuut van alle stoelklassen (uit de database)
+    private double GetLaagstePrijsPerMinuut()
+    {
+        List<StoelKlasseModel> klassen = _stoelKlasseLogic.GetAll();
+        if (klassen.Count == 0)
+            return 0;
+
+        return klassen.Min(klasse => klasse.PrijsPerMinuut);
+    }
+
     // Prijsregels voor het prijsoverzicht: 1 regel per passagier.
     // Werkt ook voor stoelen die nog niet zijn opgeslagen (voor het bevestigen).
     public List<PrijsRegelModel> GetPrijsRegels(int vluchtId, List<ReserveringsStoelModel> stoelen)
