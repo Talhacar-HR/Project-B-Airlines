@@ -17,6 +17,8 @@ static class VliegveldMenu
                 feedback = Toevoegen();
             else if (menuInput == "3")
                 feedback = Aanpassen();
+            //else if (menuInput == "4")
+                //feedback = Verwijderen(); error nog
             else if (menuInput == "0")
                 menuRunning = false;
             else
@@ -26,7 +28,8 @@ static class VliegveldMenu
 
     public static string MenuOptions(string feedback)
     {
-        string[] menuOptions = { "1 - Overzicht", "2 - Toevoegen", "3 - Aanpassen", "0 - Terug" };
+        string[] menuOptions = { "1 - Overzicht", "2 - Toevoegen", "3 - Aanpassen", 
+        "4 - Verwijderen","0 - Terug" };
         int selectedIndex = 0;
 
         while (true)
@@ -170,6 +173,8 @@ static class VliegveldMenu
             return $"Er bestaat geen vliegveld {id}.";
         }
     }
+
+    
 
     private static bool CheckAirport(int id, string naam, string stad, string land, string afkorting, out VliegveldModel airport)
     {

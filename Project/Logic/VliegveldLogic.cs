@@ -106,15 +106,17 @@ public class VliegveldLogic
         return gelukt;
     }
 
+    public bool Verwijder(int vliegveldId)
+    {
+        bool verwijderd;
 
+        if (!_access.Exists(vliegveldId))
+            return false;
 
+        AnnuleerReserveringen(vliegveldId); // annuleert alle gekoopelde reserveringen
+        AnnuleerVluchten(vliegveldId); // annuleert alle gekoopelde vluchten
+        verwijderd = DeactiveerVliegveld(vliegveldId); // zet het vliegveld opinactief
 
-
-
-
-
-
-
-
-
+        return verwijderd;// geeft terug of verwijderen is gelukt
+    }
 }
