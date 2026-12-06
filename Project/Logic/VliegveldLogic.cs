@@ -73,4 +73,25 @@ public class VliegveldLogic
 
         return gevonden;
     }
+    public int AantalVluchten(int vliegtuigId)
+    {
+        VluchtLogic vluchtLogic = new VluchtLogic(); // maakt object
+
+        int aantal = vluchtLogic.AantalVluchtenBijVliegveld(vliegtuigId); // haalt aantal vluchten op die bij dat vliegtuig horen
+
+        return aantal; // geeft aantal vluchten terug.
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
