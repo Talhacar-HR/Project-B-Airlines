@@ -5,6 +5,7 @@ public class FlightLogic
     private VluchtOverzichtAccess _access = new();
     private StoelLogic _stoelLogic = new(); // geeft totale aantal stoelen
     private ReserveringLogic _reserveringLogic = new(); // geeft totaal bezette stoelen
+    private VliegtuigenLogic _vliegtuigenLogic = new();
     public FlightModel? SelectedFlight {get; private set;} // private zodat alleen flightlogic vlucht mag wijzigen
 
     public List<FlightModel> GetAvailableFlights()
@@ -36,7 +37,7 @@ public class FlightLogic
 
     private bool HasAvailableSeats(FlightModel flight)
     {
-        int totaleStoelen = _stoelLogic.GetTotalSeats(flight.VliegtuigenID);
+        int totaleStoelen = _stoelLogic.GetTotalSeats(_vliegtuigenLogic.GetVliegtuigType(flight.VliegtuigenID));
         int gereserveerdeStoelen = _reserveringLogic.GetAantalBezetteStoelen(flight.ID);
 
         if (totaleStoelen > gereserveerdeStoelen)
