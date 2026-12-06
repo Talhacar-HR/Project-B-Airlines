@@ -26,6 +26,34 @@ public class PrijsLogic
         return prijs;
     }
 
+    // Vluchtprijs = vluchtduur in minuten x prijs per minuut van de stoelklasse
+    public double BerekenVluchtPrijs(int minuten, double prijsPerMinuut)
+    {
+        if (minuten <= 0 || prijsPerMinuut < 0)
+            return 0;
+
+        return Math.Round(minuten * prijsPerMinuut, 2);
+    }
+
+    // "Vanaf"-prijs van een vlucht: met de goedkoopste stoelklasse (Economy)
+    public double BerekenVanafPrijs(VluchtModel vlucht)
+    {
+        if (vlucht == null)
+            return 0;
+
+        return BerekenVluchtPrijs(vlucht.Vluchtduur, GetLaagstePrijsPerMinuut());
+    }
+
+    // Laagste prijs per minuut van alle stoelklassen (uit de database)
+    private double GetLaagstePrijsPerMinuut()
+    {
+        List<StoelKlasseModel> klassen = _stoelKlasseLogic.GetAll();
+        if (klassen.Count == 0)
+            return 0;
+
+        return klassen.Min(klasse => klasse.PrijsPerMinuut);
+    }
+
     // Prijsregels voor het prijsoverzicht: 1 regel per passagier.
     // Werkt ook voor stoelen die nog niet zijn opgeslagen (voor het bevestigen).
     public List<PrijsRegelModel> GetPrijsRegels(int vluchtId, List<ReserveringsStoelModel> stoelen)
@@ -104,29 +132,33 @@ public class PrijsLogic
         StoelModel? stoel = _stoelLogic.GetById(reserveringsStoel.StoelID);
         string stoelNummer = stoel == null ? "" : stoel.StoelNummer;
 
-        double toeslag = GetStoelToeslag(reserveringsStoel.StoelID);
-        bool extraBagage = reserveringsStoel.ExtraBagage == 1;
-        double prijs = BerekenPrijsPerPassagier(vlucht.Prijs, toeslag, extraBagage);
+        // Vanaf-prijs (Economy) + het verschil met de gekozen stoelklasse
+        double vanafPrijs = BerekenVanafPrijs(vlucht);
+        double klassePrijs = BerekenVluchtPrijs(vlucht.Vluchtduur, GetPrijsPerMinuut(reserveringsStoel.StoelID));
+        double toeslag = Math.Round(klassePrijs - vanafPrijs, 2);
 
-        return new PrijsRegelModel(vlucht.VluchtNummer, vlucht.Prijs, stoelNummer, toeslag, extraBagage, prijs);
+        bool extraBagage = reserveringsStoel.ExtraBagage == 1;
+        double prijs = BerekenPrijsPerPassagier(vanafPrijs, toeslag, extraBagage);
+
+        return new PrijsRegelModel(vlucht.VluchtNummer, vanafPrijs, stoelNummer, toeslag, extraBagage, prijs);
     }
 
-    // Zoekt de toeslag van de stoelklasse van een stoel op.
-    // Bestaat de stoel of stoelklasse niet, dan is de toeslag 0.
-    private double GetStoelToeslag(int stoelId)
+    // Zoekt de prijs per minuut van de stoelklasse van een stoel op.
+    // Bestaat de stoel of stoelklasse niet, dan geldt de laagste prijs (Economy).
+    private double GetPrijsPerMinuut(int stoelId)
     {
         StoelModel? stoel = _stoelLogic.GetById(stoelId);
         if (stoel == null)
         {
-            return 0;
+            return GetLaagstePrijsPerMinuut();
         }
 
         StoelKlasseModel? stoelKlasse = _stoelKlasseLogic.GetById(stoel.StoelKlasse);
         if (stoelKlasse == null)
         {
-            return 0;
+            return GetLaagstePrijsPerMinuut();
         }
 
-        return stoelKlasse.Toeslag;
+        return stoelKlasse.PrijsPerMinuut;
     }
 }

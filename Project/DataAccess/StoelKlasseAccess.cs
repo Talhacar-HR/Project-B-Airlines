@@ -8,7 +8,7 @@ public class StoelKlasseAccess
 
     public List<StoelKlasseModel> GetAll()
     {
-        string sql = $"SELECT ID, Naam, Toeslag FROM {Table} ORDER BY ID";
+        string sql = $"SELECT ID, Naam, Toeslag, PrijsPerMinuut FROM {Table} ORDER BY ID";
         SqliteConnection connection = new($"Data Source={DatabaseLoc}");
 
         List<StoelKlasseModel> klassen = connection.Query<StoelKlasseModel>(sql).ToList();
@@ -18,7 +18,7 @@ public class StoelKlasseAccess
 
     public StoelKlasseModel? GetById(int id)
     {
-        string sql = $"SELECT ID, Naam, Toeslag FROM {Table} WHERE ID = @Id";
+        string sql = $"SELECT ID, Naam, Toeslag, PrijsPerMinuut FROM {Table} WHERE ID = @Id";
         SqliteConnection connection = new($"Data Source={DatabaseLoc}");
 
         List<StoelKlasseModel> klassen = connection.Query<StoelKlasseModel>(sql, new { Id = id }).ToList();

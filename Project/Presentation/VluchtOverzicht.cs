@@ -80,7 +80,7 @@ static class FlightOverview
                 flight.Destination,
                 flight.DepartureDate,
                 flight.DepartureTime,
-                PrijsLogic.FormatBedrag(flight.Price)
+                $"vanaf {PrijsLogic.FormatBedrag(flight.Price)}"
             ]);
         }
 
@@ -102,7 +102,7 @@ static class FlightOverview
 
         FlightModel selectedFlight = flights[selectedIndex];
         mijnKeuzes += $"Datum: {selectedFlight.DepartureDate} {selectedFlight.DepartureTime}\n";
-        mijnKeuzes += $"Vluchtprijs: {PrijsLogic.FormatBedrag(selectedFlight.Price)}";
+        mijnKeuzes += $"Vluchtprijs: vanaf {PrijsLogic.FormatBedrag(selectedFlight.Price)}";
 
         if (!flightLogic.SelectFlight(selectedFlight.ID))
         {
