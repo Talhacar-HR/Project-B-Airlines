@@ -27,6 +27,13 @@ public class VluchtLogic
         return aantal;
     }
 
+    // annuleeert alle vluchten die vertrekken of aankomen op een vliegveld
+    public int AnnuleerVluchtenBijVliegveld(int vliegveldId)
+    {
+        int aantal = _access.AnnuleerVluchtenBijVliegveld(vliegveldId);
+        return aantal;
+    }
+
     public void Add(VluchtModel flight)
     {
         _access.Add(flight);
