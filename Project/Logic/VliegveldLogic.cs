@@ -82,6 +82,13 @@ public class VliegveldLogic
         return aantal; // geeft aantal vluchten terug.
     }
 
+    private void AnnuleerReservering(int vliegtuigId)
+    {
+        ReserveringLogic reserveringLogic = new ReserveringLogic(); // object aanmaken
+        reserveringLogic.AnnuleerReserveringenBijVliegveld(vliegtuigId); 
+        // annuleert vluchten, door de mthode in  reserveringslogic layer en die weer in acces
+    }
+
 
 
 
