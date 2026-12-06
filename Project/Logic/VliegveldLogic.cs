@@ -73,20 +73,28 @@ public class VliegveldLogic
 
         return gevonden;
     }
-    public int AantalVluchten(int vliegtuigId)
+    public int AantalVluchten(int vliegveldId)
     {
         VluchtLogic vluchtLogic = new VluchtLogic(); // maakt object
 
-        int aantal = vluchtLogic.AantalVluchtenBijVliegveld(vliegtuigId); // haalt aantal vluchten op die bij dat vliegtuig horen
+        int aantal = vluchtLogic.AantalVluchtenBijVliegveld(vliegveldId); // haalt aantal vluchten op die bij dat vliegtuig horen
 
         return aantal; // geeft aantal vluchten terug.
     }
 
-    private void AnnuleerReservering(int vliegtuigId)
+    private void AnnuleerReserveringen(int vliegtuigId)
     {
         ReserveringLogic reserveringLogic = new ReserveringLogic(); // object aanmaken
         reserveringLogic.AnnuleerReserveringenBijVliegveld(vliegtuigId); 
         // annuleert vluchten, door de mthode in  reserveringslogic layer en die weer in acces
+    }
+
+    private void AnnuleerVluchten(int vliegveldId)
+    {
+        // Maakt een object aan van VluchtLogic.
+        VluchtLogic vluchtLogic = new VluchtLogic();
+        vluchtLogic.AnnuleerVluchtenBijVliegveld(vliegveldId); // VliegveldLogic → VluchtLogic → VluchtAccess → database.
+        // Roept VluchtLogic aan om de gekoppelde vluchten te annuleren.
     }
 
 
