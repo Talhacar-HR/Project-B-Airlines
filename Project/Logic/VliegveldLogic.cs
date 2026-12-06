@@ -97,6 +97,14 @@ public class VliegveldLogic
         // Roept VluchtLogic aan om de gekoppelde vluchten te annuleren.
     }
 
+    private bool DeactiveerVliegveld(int vliegveldId) // VliegveldLogic --> VliegveldAccess -->  SQLite-database.
+    {
+        // Roept VliegveldAccess aan om Actief op 0 te zetten.
+        bool gelukt = _access.Deactiveer(vliegveldId);
+
+        // Geeft true terug als het vliegveld is veranderd, anders false.
+        return gelukt;
+    }
 
 
 
