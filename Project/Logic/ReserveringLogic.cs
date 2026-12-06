@@ -8,6 +8,17 @@ public class ReserveringLogic
 
     private Random _random = new Random();
     public int LaatsteBoekingsCode { get; private set; }
+
+    // Annuleert alle reserveringen van vluchten die gekoppeld zijn aan een vliegveld
+
+    public int AnnuleerReserveringenBijVliegveld(int vliegtuigId) // welk vliegtuig verwijderd wordt
+    {
+        string tijdstip = DateTime.Now.ToString("dd-MM-yyyy HH:mm");
+        // haalt datum en tijd om (zet om naar tekst)
+        int aantal = _reserveringAccess.AnnuleerReserveringBijVliegveld(vliegtuigId, tijdstip);
+        // roept methode uit datacces op, sen slaat op in aantal
+        return aantal; // geeft terug hoeeveel reserveringen zijn genannuleerd.
+    }
     public bool MaakReservering(int vluchtId, List<ReserveringsStoelModel> stoelen)
     {
         AccountModel? gebruiker = AccountsLogic.CurrentAccount;
