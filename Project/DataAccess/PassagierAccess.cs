@@ -50,4 +50,22 @@ public class PassagierAccess
 
         return connection.Query<PassagierModel>(sql, new { GebruikerId = gebruikerId }).ToList();
     }
+
+    // Past de gegevens van een passagier aan, geeft true als het gelukt is
+    public bool Update(PassagierModel passagier)
+    {
+        string sql = @"
+            UPDATE Passagier
+            SET Naam = @Naam,
+                Achternaam = @Achternaam,
+                Email = @Email,
+                PaspoortNummer = @PaspoortNummer,
+                GeboorteDatum = @GeboorteDatum,
+                Telefoonnummer = @Telefoonnummer,
+                PaspoortVerloopDatum = @PaspoortVerloopDatum
+            WHERE ID = @ID";
+        SqliteConnection connection = new($"Data Source={DatabaseLoc}");
+
+        return connection.Execute(sql, passagier) > 0;
+    }
 }
