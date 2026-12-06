@@ -37,4 +37,17 @@ public class PassagierAccess
 
         return passengers[0];
     }
+
+    // Alle passagiers die aan een account gekoppeld zijn
+    public List<PassagierModel> GetByGebruikerId(int gebruikerId)
+    {
+        string sql = @"
+            SELECT ID, GebruikerID, Naam, Achternaam, Email, PaspoortNummer,
+                   GeboorteDatum, Telefoonnummer, PaspoortVerloopDatum
+            FROM Passagier
+            WHERE GebruikerID = @GebruikerId";
+        SqliteConnection connection = new($"Data Source={DatabaseLoc}");
+
+        return connection.Query<PassagierModel>(sql, new { GebruikerId = gebruikerId }).ToList();
+    }
 }
