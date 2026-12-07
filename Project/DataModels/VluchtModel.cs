@@ -2,7 +2,7 @@ public class VluchtModel
 {
     public int ID { get; set; }
 
-    public int VliegtuigID { get; set; }
+    public int VliegtuigenID { get; set; }
 
     public int VertrekLocatie { get; set; }
 
@@ -18,16 +18,19 @@ public class VluchtModel
 
     public double Prijs { get; set; }
 
+    // Vluchtduur in minuten (bv. 390 = 6 uur en 30 minuten)
+    public int Vluchtduur { get; set; }
+
     public VluchtModel()
     {
     }
 
     // Oude constructor behouden zodat VluchtMenu.cs blijft werken
-    public VluchtModel(int id, int vliegtuigID, int vertrekLocatie, int aankomstLocatie,
+    public VluchtModel(int id, int vliegtuigenID, int vertrekLocatie, int aankomstLocatie,
         string vertrekDatum, string vertrekTijd, string vertraging, int vluchtNummer)
     {
         ID = id;
-        VliegtuigID = vliegtuigID;
+        VliegtuigenID = vliegtuigenID;
         VertrekLocatie = vertrekLocatie;
         AankomstLocatie = aankomstLocatie;
         VertrekDatum = vertrekDatum;
@@ -38,11 +41,11 @@ public class VluchtModel
     }
 
     // Nieuwe constructor incl prijs
-    public VluchtModel(int id, int vliegtuigID, int vertrekLocatie, int aankomstLocatie,
+    public VluchtModel(int id, int vliegtuigenID, int vertrekLocatie, int aankomstLocatie,
         string vertrekDatum, string vertrekTijd, string vertraging, int vluchtNummer, double prijs)
     {
         ID = id;
-        VliegtuigID = vliegtuigID;
+        VliegtuigenID = vliegtuigenID;
         VertrekLocatie = vertrekLocatie;
         AankomstLocatie = aankomstLocatie;
         VertrekDatum = vertrekDatum;

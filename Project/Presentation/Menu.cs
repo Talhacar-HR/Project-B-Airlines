@@ -135,11 +135,11 @@ static class Menu
         return "";
     }
 
-    public static void PrintTitel()
+    public static void PrintTitel(string mijnKeuzes = "")
     {
         try
         {
-            Console.Clear();
+            //Console.Clear();
         }
         catch (IOException) {}
         Console.WriteLine(@$"
@@ -148,5 +148,10 @@ static class Menu
          █ ▀▄ █   █  █ ▄  █ ▄ █▀▀▀▀  █  ▀ █  █  ▄▀▀█  █ █ █      █▀▀▀█  █   █  ▀  █   █  █   █ █▀▀▀▀  ▀▀▄
          ▀  ▀  ▀▀▀    ▀    ▀   ▀▀▀  ▀▀▀    ▀▀ ▀  ▀▀ ▀ ▀ ▀ ▀      ▀   ▀ ▀▀▀ ▀▀▀   ▀▀▀ ▀▀▀ ▀   ▀  ▀▀▀  ▀▀▀
         ");
+        if (mijnKeuzes != "")
+        {
+            Console.WriteLine(mijnKeuzes);
+            Console.WriteLine("");
+        }
     }
 }

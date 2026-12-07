@@ -1,6 +1,7 @@
 static class VliegveldMenu
 {
     static private VliegveldLogic vliegveldLogic = new VliegveldLogic();
+    static private DrawTableLogic drawTableLogic = new DrawTableLogic();
 
     public static void Start()
     {
@@ -72,10 +73,13 @@ static class VliegveldMenu
         if (airports.Count == 0)
             return "Geen vliegvelden gevonden";
 
-        string allAirports = "";
+        List<List<string>> airportData = [];
+        airportData.Add(["Naam", "Stad", "Land", "Afkorting"]);
         foreach (VliegveldModel airport in airports)
-            allAirports += $"ID: {airport.ID}, Naam: {airport.Naam}, Stad: {airport.Stad}, Land: {airport.Land}, Afkorting: {airport.Afkorting}\n";
-        return allAirports;
+            airportData.Add([airport.Naam, airport.Stad, airport.Land, airport.Afkorting]);
+
+        var table = drawTableLogic.DrawTable(airportData, "vliegveld");
+        return table.Header + "\n" + string.Join("\n", table.Rows);
     }
 
     public static string Toevoegen()
