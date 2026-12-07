@@ -108,7 +108,7 @@ public class ReserveringAccess
     {
         string sql = @"
         UPDATE Reservering SET Status = 'Geannuleerd', 
-        LaatseWijziging = @Tijdstip 
+        LaatsteWijziging = @Tijdstip
         WHERE VluchtID in 
         (SELECT ID FROM VLUCHT WHERE VertrekLocatie = @Id OR AankomstLocatie = @Id)"; // dit zoekt de reservering
 
