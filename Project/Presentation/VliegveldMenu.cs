@@ -238,6 +238,25 @@ static class VliegveldMenu
         }
     }
 
+    // Vraagt of de beheerder het vliegveld wil verwijderen.
+    private static bool BevestigVerwijderen()
+    {
+        // Vraagt om bevestiging.
+        Console.Write("Weet u zeker dat u dit vliegveld wilt verwijderen? (J/N): ");
+
+        // Leest de keuze van de gebruiker.
+        string? keuze = Console.ReadLine();
+
+        // Controleert of de gebruiker J heeft ingevoerd.
+        if (keuze?.Trim().ToLower() == "j")
+        {
+            return true;
+        }
+
+        // Bij N of andere invoer wordt niet verwijderd.
+        return false;
+    }
+
 
 
 
