@@ -17,8 +17,8 @@ static class VliegveldMenu
                 feedback = Toevoegen();
             else if (menuInput == "3")
                 feedback = Aanpassen();
-            //else if (menuInput == "4")
-                //feedback = Verwijderen(); error nog
+            else if (menuInput == "4")
+                feedback = Verwijderen();
             else if (menuInput == "0")
                 menuRunning = false;
             else
@@ -257,10 +257,31 @@ static class VliegveldMenu
         return false;
     }
 
+    // Regelt het verwijderen van een vliegveld.
+    public static string Verwijderen()
+    {
+        // Laat de beheerder een vliegveld kiezen.
+        VliegveldModel? vliegveld = KeuzeMenu.KiesVliegveld("vliegveld", aanpassen: true);
 
+        // Stopt als er geen vliegveld is gekozen.
+        if (vliegveld == null)
+            return "Geen vliegveld gekozen.";
 
+        // Haalt het aantal gekoppelde geplande vluchten op.
+        int aantal = vliegveldLogic.AantalVluchten(vliegveld.ID);
 
+        // laat het gekozen vliegveld en waarschuwingen zien.
+        ToonVerwijderWaarschuwing(vliegveld, aantal);
+        // Stopt als de beheerder niet bevestigt.
+        if (!BevestigVerwijderen())
+            return "Vliegveld niet verwijderd.";
 
+        // Roept de Logic-layer aan om het vliegveld te verwijderen.
+        bool verwijderd = vliegveldLogic.Verwijder(vliegveld.ID);
+        // Controleert of het verwijderen is gelukt.
+        if (verwijderd)
+            return "Vliegveld succesvol verwijderd.";
 
-
+        return "Vliegveld kon niet worden verwijderd.";
+    }
 }
