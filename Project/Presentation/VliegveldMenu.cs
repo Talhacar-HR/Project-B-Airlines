@@ -173,9 +173,6 @@ static class VliegveldMenu
             return $"Er bestaat geen vliegveld {id}.";
         }
     }
-
-    
-
     private static bool CheckAirport(int id, string naam, string stad, string land, string afkorting, out VliegveldModel airport)
     {
         bool isValid = true;
@@ -223,4 +220,28 @@ static class VliegveldMenu
         }
         Console.WriteLine("Laat de overige velden leeg om ze ongewijzigd te laten.");
     }
+
+    // Toont een waarschuwing als het vliegveld nog geplande vluchten heeft.
+    private static void ToonVerwijderWaarschuwing(VliegveldModel vliegveld, int aantal)
+    {
+        // Maakt het scherm leeg en laat de titel zien.
+        Menu.PrintTitel();
+
+        // laat het het gekozen vliegveld zien.
+        Console.WriteLine($"Gekozen vliegveld: {vliegveld.Naam}");
+
+        // Checkt of er nog geplande vluchten zijn.
+        if (aantal > 0)
+        {
+            Console.WriteLine($"Let op: er zijn {aantal} geplande vluchten gekoppeld.");
+            Console.WriteLine("Deze vluchten en bijbehorende reserveringen worden geannuleerd.");
+        }
+    }
+
+
+
+
+
+
+
 }
