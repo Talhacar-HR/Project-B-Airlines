@@ -68,4 +68,13 @@ public class PassagierAccess
 
         return connection.Execute(sql, passagier) > 0;
     }
+
+    // Haalt een passagier van het account af, oude reserveringen blijven bestaan
+    public bool Ontkoppel(int id)
+    {
+        string sql = "UPDATE Passagier SET GebruikerID = NULL WHERE ID = @Id";
+        SqliteConnection connection = new($"Data Source={DatabaseLoc}");
+
+        return connection.Execute(sql, new { Id = id }) > 0;
+    }
 }
