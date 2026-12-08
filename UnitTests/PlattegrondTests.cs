@@ -21,6 +21,12 @@ public sealed class PlattegrondTests
             connection.Execute("DELETE FROM Reservering");
             connection.Execute("DELETE FROM Passagier");
             connection.Execute("DELETE FROM Stoel");
+            connection.Execute("DELETE FROM Vlucht WHERE ID IN (7, 8)");
+
+            connection.Execute("INSERT OR REPLACE INTO Vliegtuigen (ID, VliegtuigID, Staartnummer, HuidigeLocatie) VALUES (1, 1, 'AA0001', 1)");
+            connection.Execute("INSERT OR REPLACE INTO Vliegtuigen (ID, VliegtuigID, Staartnummer, HuidigeLocatie) VALUES (2, 1, 'AA0002', 3)");
+            connection.Execute("INSERT INTO Vlucht (ID, VliegtuigenID, VertrekLocatie, AankomstLocatie, VertrekDatum, VertrekTijd, Vertraging, VluchtNummer, Prijs, Vluchtduur) VALUES (7, 1, '1', '3', '02-12-2027', '10:00', '0', 1007, 100, 120)");
+            connection.Execute("INSERT INTO Vlucht (ID, VliegtuigenID, VertrekLocatie, AankomstLocatie, VertrekDatum, VertrekTijd, Vertraging, VluchtNummer, Prijs, Vluchtduur) VALUES (8, 2, '1', '3', '03-12-2027', '10:00', '0', 1008, 100, 120)");
 
             connection.Execute("UPDATE Vliegtuig SET Merk = 'Boeing', Model = '737-800' WHERE ID = 1");
 
@@ -217,11 +223,26 @@ public sealed class PlattegrondTests
 
 
     [TestMethod]
+    public void GetPlattegrond_TweedeVliegtuigVanZelfdeType_ZelfdePlattegrond()
+    {
+        StoelkaartLogic logic = new StoelkaartLogic();
+
+        VliegtuigModel? vliegtuig = logic.GetVliegtuigVoorVlucht(8);
+        List<PlattegrondRijModel> plattegrond = logic.GetPlattegrond(8);
+
+        Assert.IsNotNull(vliegtuig);
+        Assert.AreEqual(1, vliegtuig.ID);
+        Assert.AreEqual(2, plattegrond.Count);
+        Assert.AreEqual("ABC DEF", plattegrond[0].Letters);
+    }
+
+
+    [TestMethod]
     public void KanStoelKiezen_ZelfdeStoelAndereVlucht_True()
     {
         StoelkaartLogic logic = new StoelkaartLogic();
 
-        bool kanKiezen = logic.KanStoelKiezen(1, 2);
+        bool kanKiezen = logic.KanStoelKiezen(8, 2);
 
         Assert.IsTrue(kanKiezen);
     }

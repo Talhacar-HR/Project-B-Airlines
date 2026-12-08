@@ -3,6 +3,7 @@ public class StoelkaartLogic
     private ReserveringAccess _reserveringAccess = new();
     private VluchtLogic _vluchtLogic = new();
     private VliegtuigLogic _vliegtuigLogic = new();
+    private VliegtuigenLogic _vliegtuigenLogic = new();
     private ReserveringLogic _reserveringLogic = new();
 
     public string GetKolommen(string model)
@@ -33,7 +34,7 @@ public class StoelkaartLogic
             return null;
         }
 
-        return _vliegtuigLogic.GetById(vlucht.VliegtuigenID);
+        return _vliegtuigLogic.GetById(_vliegtuigenLogic.GetVliegtuigType(vlucht.VliegtuigenID));
     }
 
     public List<StoelModel> GetStoelenVoorVlucht(int vluchtId)
