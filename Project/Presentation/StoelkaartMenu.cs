@@ -50,7 +50,7 @@ static class StoelkaartMenu
 
         while (true)
         {
-            ToonPlattegrond(vliegtuig, plattegrond, gekozenStoelIds, rijIndex, stoelIndex, melding);
+            ToonPlattegrond(vliegtuig, plattegrond, gekozenStoelIds, rijIndex, stoelIndex, melding, false);
             melding = "";
 
             ConsoleKey toets = Console.ReadKey(true).Key;
@@ -103,13 +103,68 @@ static class StoelkaartMenu
         }
     }
 
+    public static void Bekijk(int vliegtuigenId, int vluchtId, string titel)
+    {
+        VliegtuigModel? vliegtuig = stoelkaartLogic.GetVliegtuigType(vliegtuigenId);
+        if (vliegtuig == null)
+        {
+            Console.WriteLine("Het vliegtuig is niet gevonden.");
+            return;
+        }
+
+        List<PlattegrondRijModel> plattegrond;
+        if (vluchtId == 0)
+        {
+            plattegrond = stoelkaartLogic.GetPlattegrondVoorVliegtuig(vliegtuigenId);
+        }
+        else
+        {
+            plattegrond = stoelkaartLogic.GetPlattegrond(vluchtId);
+        }
+
+        if (plattegrond.Count == 0)
+        {
+            Console.WriteLine("Er is geen plattegrond voor dit vliegtuig.");
+            return;
+        }
+
+        int rijIndex = 0;
+
+        while (true)
+        {
+            ToonPlattegrond(vliegtuig, plattegrond, new List<int>(), rijIndex, -1, titel, true);
+
+            ConsoleKey toets = Console.ReadKey(true).Key;
+
+            if (toets == ConsoleKey.UpArrow && rijIndex > 0)
+            {
+                rijIndex -= 1;
+            }
+            else if (toets == ConsoleKey.DownArrow && rijIndex < plattegrond.Count - 1)
+            {
+                rijIndex += 1;
+            }
+            else if (toets == ConsoleKey.Escape || toets == ConsoleKey.Enter)
+            {
+                return;
+            }
+        }
+    }
+
     private static void ToonPlattegrond(VliegtuigModel vliegtuig, List<PlattegrondRijModel> plattegrond,
-        List<int> gekozenStoelIds, int rijIndex, int stoelIndex, string melding)
+        List<int> gekozenStoelIds, int rijIndex, int stoelIndex, string melding, bool alleenBekijken)
     {
         Console.Clear();
         Console.WriteLine($"Plattegrond {vliegtuig.Merk} {vliegtuig.Model}  (voorkant vliegtuig = boven)");
-        ToonLegenda();
-        Console.WriteLine("Pijltjestoetsen = bewegen   Enter = stoel kiezen   Esc = stoppen");
+        ToonLegenda(alleenBekijken);
+        if (alleenBekijken)
+        {
+            Console.WriteLine("Pijltjes omhoog/omlaag = scrollen   Esc = terug");
+        }
+        else
+        {
+            Console.WriteLine("Pijltjestoetsen = bewegen   Enter = stoel kiezen   Esc = stoppen");
+        }
         Console.WriteLine("");
 
         int eersteRij = rijIndex - aantalRijenOpScherm / 2;
@@ -170,6 +225,15 @@ static class StoelkaartMenu
         Console.WriteLine("");
         Console.WriteLine($"Rij {plattegrond[eersteRij].RijNummer} t/m {plattegrond[laatsteRij].RijNummer} van de {plattegrond.Count} rijen");
 
+        if (alleenBekijken)
+        {
+            if (melding != "")
+            {
+                Console.WriteLine(melding);
+            }
+            return;
+        }
+
         PlattegrondStoelModel geselecteerd = plattegrond[rijIndex].Stoelen[stoelIndex];
         string status = "beschikbaar";
         if (IsBezet(geselecteerd, gekozenStoelIds))
@@ -226,12 +290,19 @@ static class StoelkaartMenu
         Console.ResetColor();
     }
 
-    private static void ToonLegenda()
+    private static void ToonLegenda(bool alleenBekijken)
     {
         ToonStoel(' ', ConsoleColor.DarkGreen);
         Console.Write(" beschikbaar   ");
         ToonStoel(' ', ConsoleColor.DarkRed);
         Console.Write(" bezet   ");
+
+        if (alleenBekijken)
+        {
+            Console.WriteLine("");
+            return;
+        }
+
         ToonStoel(' ', ConsoleColor.Yellow);
         Console.WriteLine(" gekozen");
     }

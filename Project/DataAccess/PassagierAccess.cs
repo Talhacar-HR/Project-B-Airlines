@@ -37,4 +37,44 @@ public class PassagierAccess
 
         return passengers[0];
     }
+
+    // Alle passagiers die aan een account gekoppeld zijn
+    public List<PassagierModel> GetByGebruikerId(int gebruikerId)
+    {
+        string sql = @"
+            SELECT ID, GebruikerID, Naam, Achternaam, Email, PaspoortNummer,
+                   GeboorteDatum, Telefoonnummer, PaspoortVerloopDatum
+            FROM Passagier
+            WHERE GebruikerID = @GebruikerId";
+        SqliteConnection connection = new($"Data Source={DatabaseLoc}");
+
+        return connection.Query<PassagierModel>(sql, new { GebruikerId = gebruikerId }).ToList();
+    }
+
+    // Past de gegevens van een passagier aan, geeft true als het gelukt is
+    public bool Update(PassagierModel passagier)
+    {
+        string sql = @"
+            UPDATE Passagier
+            SET Naam = @Naam,
+                Achternaam = @Achternaam,
+                Email = @Email,
+                PaspoortNummer = @PaspoortNummer,
+                GeboorteDatum = @GeboorteDatum,
+                Telefoonnummer = @Telefoonnummer,
+                PaspoortVerloopDatum = @PaspoortVerloopDatum
+            WHERE ID = @ID";
+        SqliteConnection connection = new($"Data Source={DatabaseLoc}");
+
+        return connection.Execute(sql, passagier) > 0;
+    }
+
+    // Haalt een passagier van het account af, oude reserveringen blijven bestaan
+    public bool Ontkoppel(int id)
+    {
+        string sql = "UPDATE Passagier SET GebruikerID = NULL WHERE ID = @Id";
+        SqliteConnection connection = new($"Data Source={DatabaseLoc}");
+
+        return connection.Execute(sql, new { Id = id }) > 0;
+    }
 }

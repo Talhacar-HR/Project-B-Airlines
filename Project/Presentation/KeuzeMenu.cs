@@ -100,6 +100,16 @@ static class KeuzeMenu
             0);
     }
 
+    // Kies een opgeslagen passagier, zonder ID te laten zien
+    public static PassagierModel? KiesPassagier(List<PassagierModel> passagiers)
+    {
+        return ToonKeuzemenu(
+            "Kies een opgeslagen passagier",
+            passagiers,
+            passagier => $"{passagier.Naam} {passagier.Achternaam} ({passagier.GeboorteDatum})",
+            0);
+    }
+
     private static T? ToonKeuzemenu<T>(
         string titel,
         List<T> opties,

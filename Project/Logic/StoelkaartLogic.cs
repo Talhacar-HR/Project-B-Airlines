@@ -3,7 +3,9 @@ public class StoelkaartLogic
     private ReserveringAccess _reserveringAccess = new();
     private VluchtLogic _vluchtLogic = new();
     private VliegtuigLogic _vliegtuigLogic = new();
+    private VliegtuigenLogic _vliegtuigenLogic = new();
     private ReserveringLogic _reserveringLogic = new();
+    private StoelAccess _stoelAccess = new();
 
     public string GetKolommen(string model)
     {
@@ -33,7 +35,12 @@ public class StoelkaartLogic
             return null;
         }
 
-        return _vliegtuigLogic.GetById(vlucht.VliegtuigenID);
+        return GetVliegtuigType(vlucht.VliegtuigenID);
+    }
+
+    public VliegtuigModel? GetVliegtuigType(int vliegtuigenId)
+    {
+        return _vliegtuigLogic.GetById(_vliegtuigenLogic.GetVliegtuigType(vliegtuigenId));
     }
 
     public List<StoelModel> GetStoelenVoorVlucht(int vluchtId)
@@ -94,9 +101,25 @@ public class StoelkaartLogic
 
     public List<PlattegrondRijModel> GetPlattegrond(int vluchtId)
     {
+        VluchtModel? vlucht = _vluchtLogic.GetById(vluchtId);
+        if (vlucht == null)
+        {
+            return new List<PlattegrondRijModel>();
+        }
+
+        return BouwPlattegrond(vlucht.VliegtuigenID, GetBezetteStoelIds(vluchtId));
+    }
+
+    public List<PlattegrondRijModel> GetPlattegrondVoorVliegtuig(int vliegtuigenId)
+    {
+        return BouwPlattegrond(vliegtuigenId, new List<int>());
+    }
+
+    private List<PlattegrondRijModel> BouwPlattegrond(int vliegtuigenId, List<int> bezetteStoelIds)
+    {
         List<PlattegrondRijModel> plattegrond = new List<PlattegrondRijModel>();
 
-        VliegtuigModel? vliegtuig = GetVliegtuigVoorVlucht(vluchtId);
+        VliegtuigModel? vliegtuig = GetVliegtuigType(vliegtuigenId);
         if (vliegtuig == null)
         {
             return plattegrond;
@@ -108,7 +131,7 @@ public class StoelkaartLogic
             return plattegrond;
         }
 
-        List<StoelModel> stoelen = GetStoelenVoorVlucht(vluchtId);
+        List<StoelModel> stoelen = _stoelAccess.GetByVliegtuigId(vliegtuig.ID);
 
         foreach (int rij in GetRijNummers(stoelen))
         {
@@ -128,7 +151,7 @@ public class StoelkaartLogic
                 }
 
                 string status = "Beschikbaar";
-                if (_reserveringLogic.IsStoelBezet(vluchtId, stoel.ID))
+                if (bezetteStoelIds.Contains(stoel.ID))
                 {
                     status = "Bezet";
                 }

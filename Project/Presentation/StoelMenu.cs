@@ -20,7 +20,7 @@ static class StoelMenu
 
         string stoelen = "";
         foreach (StoelModel seat in seats)
-            stoelen += $"ID: {seat.ID}, Vliegtuig-ID: {seat.VliegtuigID}, Stoelnummer: {seat.StoelNummer}, Rijnummer: {seat.RijNummer}, Stoelklasse: {seat.StoelKlasse}\n";
+            stoelen += $"Vliegtuig-ID: {seat.VliegtuigID}, Stoelnummer: {seat.StoelNummer}, Rijnummer: {seat.RijNummer}, Stoelklasse: {seat.StoelKlasse}\n";
         stoelen += $"Longest characters: {longest}";
         return stoelen;
     }

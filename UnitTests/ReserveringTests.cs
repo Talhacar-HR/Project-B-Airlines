@@ -21,6 +21,10 @@ public sealed class ReserveringTests
             connection.Execute("DELETE FROM Reservering");
             connection.Execute("DELETE FROM Passagier");
             connection.Execute("DELETE FROM Stoel");
+            connection.Execute("DELETE FROM Vlucht WHERE ID = 7");
+
+            connection.Execute("INSERT OR REPLACE INTO Vliegtuigen (ID, VliegtuigID, Staartnummer, HuidigeLocatie) VALUES (1, 1, 'AA0001', 1)");
+            connection.Execute("INSERT INTO Vlucht (ID, VliegtuigenID, VertrekLocatie, AankomstLocatie, VertrekDatum, VertrekTijd, Vertraging, VluchtNummer, Prijs, Vluchtduur) VALUES (7, 1, '1', '3', '02-12-2027', '10:00', '0', 1007, 100, 120)");
 
             connection.Execute("INSERT INTO Stoel (ID, VliegtuigID, StoelNummer, RijNummer, StoelKlasse) VALUES (2, 1, 'A', '1', 1)");
             connection.Execute("INSERT INTO Stoel (ID, VliegtuigID, StoelNummer, RijNummer, StoelKlasse) VALUES (3, 1, 'B', '1', 1)");

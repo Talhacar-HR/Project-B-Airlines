@@ -5,6 +5,7 @@ public class ReserveringLogic
     private ReserveringAccess _reserveringAccess = new();
     private VluchtAccess _vluchtAccess = new();
     private StoelAccess _stoelAccess = new();
+    private VliegtuigenLogic _vliegtuigenLogic = new();
 
     private Random _random = new Random();
     public int LaatsteBoekingsCode { get; private set; }
@@ -49,7 +50,7 @@ public class ReserveringLogic
                 return false;
             }
 
-            if (stoel.VliegtuigID != vlucht.VliegtuigenID)
+            if (stoel.VliegtuigID != _vliegtuigenLogic.GetVliegtuigType(vlucht.VliegtuigenID))
             {
                 return false;
             }
@@ -118,23 +119,14 @@ public class ReserveringLogic
     }
     public List<StoelModel> GetStoelenVoorVlucht(int vluchtId)
     {
-        List<StoelModel> stoelenVanVlucht = new List<StoelModel>();
-
         VluchtModel? vlucht = ZoekVlucht(vluchtId);
         if (vlucht == null)
         {
-            return stoelenVanVlucht;
+            return new List<StoelModel>();
         }
 
-        foreach (StoelModel stoel in _stoelAccess.GetAll())
-        {
-            if (stoel.VliegtuigID == vlucht.VliegtuigenID)
-            {
-                stoelenVanVlucht.Add(stoel);
-            }
-        }
-
-        return stoelenVanVlucht;
+        int vliegtuigType = _vliegtuigenLogic.GetVliegtuigType(vlucht.VliegtuigenID);
+        return _stoelAccess.GetByVliegtuigId(vliegtuigType);
     }
     private int MaakBoekingsCode()
     {

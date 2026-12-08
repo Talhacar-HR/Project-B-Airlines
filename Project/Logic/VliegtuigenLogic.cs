@@ -26,6 +26,22 @@ public class VliegtuigenLogic
         return _access.GetAll();
     }
 
+    public VliegtuigenModel? GetById(int id)
+    {
+        return _access.GetById(id);
+    }
+
+    public int GetVliegtuigType(int vliegtuigenId)
+    {
+        VliegtuigenModel? vliegtuig = _access.GetById(vliegtuigenId);
+        if (vliegtuig == null)
+        {
+            return 0;
+        }
+
+        return vliegtuig.VliegtuigID;
+    }
+
     public bool IsInFlight(VliegtuigenModel currentPlane)
     {
         return _access.IsInFlight(currentPlane);
