@@ -36,7 +36,7 @@ public class VliegveldAccess
 
     public List<VliegveldModel> GetAll()
     {
-        string sql = $"SELECT ID, Naam, Stad, Land, Afkorting FROM {Table} ORDER BY ID";
+        string sql = $"SELECT ID, Naam, Stad, Land, Afkorting FROM {Table} WHERE Actief = 1 ORDER BY ID";
         SqliteConnection connection = new($"Data Source={DatabaseLoc}");
 
         List<VliegveldModel> airports = connection.Query<VliegveldModel>(sql).ToList();
@@ -47,7 +47,7 @@ public class VliegveldAccess
     public VliegveldModel? GetById(int id)
     {
         // Haalt alleen actieve vliegvelden op uit de database.
-        string sql = $"SELECT ID, Naam, Stad, Land, Afkorting FROM {Table} WHERE Actief = 1 ORDER BY ID";
+        string sql = $"SELECT ID, Naam, Stad, Land, Afkorting FROM {Table} WHERE ID = @Id AND Actief = 1";
         SqliteConnection connection = new($"Data Source={DatabaseLoc}");
 
         List<VliegveldModel> airports = connection.Query<VliegveldModel>(sql, new { Id = id }).ToList();

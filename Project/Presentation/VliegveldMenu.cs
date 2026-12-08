@@ -262,7 +262,8 @@ static class VliegveldMenu
     }
 
     // Regelt het verwijderen van een vliegveld.
-    public static string Verwijderen()
+    public static string 
+    Verwijderen()
     {
         // Laat de beheerder een vliegveld kiezen.
         VliegveldModel? vliegveld = KeuzeMenu.KiesVliegveld("vliegveld", aanpassen: true);
