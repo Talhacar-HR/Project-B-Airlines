@@ -15,6 +15,15 @@ public class PassagierLogic
         return passagier.ID > 0;
     }
 
+    // Geeft de opgeslagen passagiers van een account. Geen geldig account geeft een lege lijst.
+    public List<PassagierModel> GetMijnPassagiers(int gebruikerId)
+    {
+        if (gebruikerId <= 0)
+            return new List<PassagierModel>();
+
+        return _access.GetByGebruikerId(gebruikerId);
+    }
+
     // Zijn alle verplichte gegevens van de passagier geldig?
     public bool IsValidPassagier(PassagierModel passagier)
     {
