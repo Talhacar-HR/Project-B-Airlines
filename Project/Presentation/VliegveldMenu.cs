@@ -18,6 +18,8 @@ static class VliegveldMenu
                 feedback = Toevoegen();
             else if (menuInput == "3")
                 feedback = Aanpassen();
+            else if (menuInput == "4")
+                feedback = Verwijderen();
             else if (menuInput == "0")
                 menuRunning = false;
             else
@@ -27,7 +29,8 @@ static class VliegveldMenu
 
     public static string MenuOptions(string feedback)
     {
-        string[] menuOptions = { "1 - Overzicht", "2 - Toevoegen", "3 - Aanpassen", "0 - Terug" };
+        string[] menuOptions = { "1 - Overzicht", "2 - Toevoegen", "3 - Aanpassen", 
+        "4 - Verwijderen","0 - Terug" };
         int selectedIndex = 0;
 
         while (true)
@@ -174,7 +177,6 @@ static class VliegveldMenu
             return $"Er bestaat geen vliegveld {id}.";
         }
     }
-
     private static bool CheckAirport(int id, string naam, string stad, string land, string afkorting, out VliegveldModel airport)
     {
         bool isValid = true;
@@ -221,5 +223,69 @@ static class VliegveldMenu
             Console.WriteLine(mijnKeuzes);
         }
         Console.WriteLine("Laat de overige velden leeg om ze ongewijzigd te laten.");
+    }
+
+    // Toont een waarschuwing als het vliegveld nog geplande vluchten heeft.
+    private static void ToonVerwijderWaarschuwing(VliegveldModel vliegveld, int aantal)
+    {
+        // Maakt het scherm leeg en laat de titel zien.
+        Menu.PrintTitel();
+
+        // laat het het gekozen vliegveld zien.
+        Console.WriteLine($"Gekozen vliegveld: {vliegveld.Naam}");
+
+        // Checkt of er nog geplande vluchten zijn.
+        if (aantal > 0)
+        {
+            Console.WriteLine($"Let op: er zijn {aantal} geplande vluchten gekoppeld.");
+            Console.WriteLine("Deze vluchten en bijbehorende reserveringen worden geannuleerd.");
+        }
+    }
+
+    // Vraagt of de beheerder het vliegveld wil verwijderen.
+    private static bool BevestigVerwijderen()
+    {
+        // Vraagt om bevestiging.
+        Console.Write("Weet u zeker dat u dit vliegveld wilt verwijderen? (J/N): ");
+
+        // Leest de keuze van de gebruiker.
+        string? keuze = Console.ReadLine();
+
+        // Controleert of de gebruiker J heeft ingevoerd.
+        if (keuze?.Trim().ToLower() == "j")
+        {
+            return true;
+        }
+
+        // Bij N of andere invoer wordt niet verwijderd.
+        return false;
+    }
+
+    // Regelt het verwijderen van een vliegveld.
+    public static string Verwijderen()
+    {
+        // Laat de beheerder een vliegveld kiezen.
+        VliegveldModel? vliegveld = KeuzeMenu.KiesVliegveld("vliegveld", aanpassen: true);
+
+        // Stopt als er geen vliegveld is gekozen.
+        if (vliegveld == null)
+            return "Geen vliegveld gekozen.";
+
+        // Haalt het aantal gekoppelde geplande vluchten op.
+        int aantal = vliegveldLogic.AantalVluchten(vliegveld.ID);
+
+        // laat het gekozen vliegveld en waarschuwingen zien.
+        ToonVerwijderWaarschuwing(vliegveld, aantal);
+        // Stopt als de beheerder niet bevestigt.
+        if (!BevestigVerwijderen())
+            return "Vliegveld niet verwijderd.";
+
+        // Roept de Logic-layer aan om het vliegveld te verwijderen.
+        bool verwijderd = vliegveldLogic.Verwijder(vliegveld.ID);
+        // Controleert of het verwijderen is gelukt.
+        if (verwijderd)
+            return "Vliegveld succesvol verwijderd.";
+
+        return "Vliegveld kon niet worden verwijderd.";
     }
 }

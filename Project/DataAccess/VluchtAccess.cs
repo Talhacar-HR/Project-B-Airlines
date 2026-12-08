@@ -77,4 +77,25 @@ public class VluchtAccess
         return count > 0;
     }
 
+    public int AantalVluchtenBijVliegveld(int vliegveldId)
+    {
+        string sql = $"SELECT COUNT(*) FROM {Table} WHERE (VertrekLocatie = @Id OR AankomstLocatie = @Id) AND Status = 'Gepland'";
+        // Telt hoeveel geplande vluchten aan een vliegveld gekoppeld zijn.
+         SqliteConnection connection = new($"Data Source={DatabaseLoc}");
+
+         int aantal = connection.QueryFirst<int>(sql,new {Id = vliegveldId});
+
+         return aantal;
+    }
+
+    public int AnnuleerVluchtenBijVliegveld(int vliegveldId)
+    {
+        string sql = $"UPDATE {Table} SET Status = 'Geannuleerd' WHERE VertrekLocatie = @Id OR AankomstLocatie = @Id";
+        // update de table waar vertrek of aankomst bekend is en zet status naar gennalueerd
+        SqliteConnection connection = new($"Data Source={DatabaseLoc}");
+
+        int aantal = connection.Execute(sql, new { Id = vliegveldId });
+
+        return aantal;
+    }
 }

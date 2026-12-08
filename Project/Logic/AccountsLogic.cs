@@ -26,4 +26,10 @@ public class AccountsLogic
         }
         return null;
     }
+
+    public void Logout()
+    {
+        CurrentAccount = null; 
+        // Logt de gebruiker uit door het huidige account leeg te maken.
+    }
 }

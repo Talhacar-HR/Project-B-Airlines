@@ -92,8 +92,12 @@ static class Menu
                 // Inloggen
                 return UserLogin.Start();
             else
-                // Uitloggen
-                return "Deze functie is nog niet beschikbaar.";
+            {
+                // logt de huidige gebtuiker uit.
+                AccountsLogic accountsLogic = new AccountsLogic();
+                accountsLogic.Logout();
+                return "U bent uitgelogd.";
+            }
         }
         else if (input == '2')
         {

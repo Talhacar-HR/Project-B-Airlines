@@ -15,9 +15,10 @@ public class VluchtOverzichtAccess
                 Vlucht.VertrekDatum AS DepartureDate,
                 Vlucht.VertrekTijd AS DepartureTime,
                 Vlucht.Prijs AS Price
-            FROM Vlucht
+                FROM Vlucht
                 JOIN Vliegveld AS Vertrek ON Vlucht.VertrekLocatie = Vertrek.ID
-                JOIN Vliegveld AS Aankomst ON Vlucht.AankomstLocatie = Aankomst.ID";
+                JOIN Vliegveld AS Aankomst ON Vlucht.AankomstLocatie = Aankomst.ID
+                WHERE Vlucht.Status != 'Geannuleerd' "; // haalt alleen vluchten op niet geannuleerd zijn.
         using SqliteConnection connection = new($"Data Source={DatabaseLoc}");
 
         return connection.Query<FlightModel>(sql).ToList();
@@ -47,7 +48,7 @@ public class VluchtOverzichtAccess
         string sql = @"
             SELECT DISTINCT Land
             FROM Vliegveld
-            WHERE Land IS NOT NULL AND TRIM(Land) != ''
+            WHERE Actief = 1 AND Land IS NOT NULL AND TRIM(Land) != '' -- haalt alleen landen op met actieve vliegvelden
             ORDER BY Land";
         using SqliteConnection connection = new($"Data Source={DatabaseLoc}");
 
@@ -59,10 +60,12 @@ public class VluchtOverzichtAccess
         string sql = @"
             SELECT DISTINCT Stad || ' - ' || Naam AS Airport
             FROM Vliegveld
-            WHERE Land = @Land
-                AND Stad IS NOT NULL AND TRIM(Stad) != ''
-                AND Naam IS NOT NULL AND TRIM(Naam) != ''
+            WHERE Actief = 1
+            AND Land = @Land
+            AND Stad IS NOT NULL AND TRIM(Stad) != ''
+            AND Naam IS NOT NULL AND TRIM(Naam) != ''
             ORDER BY Airport";
+
         using SqliteConnection connection = new($"Data Source={DatabaseLoc}");
 
         return connection.Query<string>(sql, new { Land = country }).ToList();

@@ -20,6 +20,20 @@ public class VluchtLogic
         return _access.GetById(id);
     }
 
+    // Haalt het aantal geplande vluchten op dat bij een vliegveld hoort.
+    public int AantalVluchtenBijVliegveld(int vliegveldId)
+    {
+        int aantal = _access.AantalVluchtenBijVliegveld(vliegveldId);
+        return aantal;
+    }
+
+    // annuleeert alle vluchten die vertrekken of aankomen op een vliegveld
+    public int AnnuleerVluchtenBijVliegveld(int vliegveldId)
+    {
+        int aantal = _access.AnnuleerVluchtenBijVliegveld(vliegveldId);
+        return aantal;
+    }
+
     public void Add(VluchtModel flight)
     {
         _access.Add(flight);

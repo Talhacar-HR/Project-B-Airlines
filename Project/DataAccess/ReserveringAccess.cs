@@ -103,4 +103,18 @@ public class ReserveringAccess
 
         return seats;
     }
+
+    public int AnnuleerReserveringBijVliegveld(int vliegveldId, string tijdstip)
+    {
+        string sql = @"
+        UPDATE Reservering SET Status = 'Geannuleerd', 
+        LaatsteWijziging = @Tijdstip
+        WHERE VluchtID in 
+        (SELECT ID FROM VLUCHT WHERE VertrekLocatie = @Id OR AankomstLocatie = @Id)"; // dit zoekt de reservering
+
+        SqliteConnection connection = new($"Data Source={DatabaseLoc}");
+        int aantal = connection.Execute(sql, new { Id = vliegveldId, Tijdstip = tijdstip });
+
+        return aantal;
+    }
 }
