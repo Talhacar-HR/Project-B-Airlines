@@ -1,6 +1,11 @@
 public class VliegtuigLogic
 {
     private VliegtuigAccess _access = new();
+    private VliegtuigenAccess _vliegtuigenAccess = new();
+    private VluchtAccess _vluchtAccess = new();
+    private VliegveldAccess _vliegveldAccess = new();
+    private StoelAccess _stoelAccess = new();
+    private ReserveringAccess _reserveringAccess = new();
 
     public VliegtuigLogic()
     {
@@ -21,49 +26,49 @@ public class VliegtuigLogic
         return _access.GetById(id);
     }
 
-    public void Add(VliegtuigModel plane)
+    public VliegtuigOverzichtModel? GetVliegtuigOverzicht(string staartNummer)
     {
-        _access.Add(plane);
-    }
-
-    public bool Update(VliegtuigModel plane)
-    {
-        return _access.Update(plane);
-    }
-
-    public bool IsValidBaggageRuimte(int baggageRuimte)
-    {
-        return baggageRuimte >= 0;
-    }
-
-    public bool IsValidModel(string model)
-    {
-        return !string.IsNullOrWhiteSpace(model);
-    }
-
-    public bool IsValidMerk(string merk)
-    {
-        return !string.IsNullOrWhiteSpace(merk);
-    }
-    public List<VliegtuigModel> Zoek(string zoekterm)
-    {
-        List<VliegtuigModel> gevonden = new List<VliegtuigModel>();
-
-        if (string.IsNullOrWhiteSpace(zoekterm))
+        string gezocht = staartNummer.Trim().ToUpper();
+        if (gezocht == "")
         {
-            return gevonden;
+            return null;
         }
 
-        string term = zoekterm.Trim().ToLower();
-
-        foreach (VliegtuigModel vliegtuig in _access.GetAll())
+        VliegtuigenModel? vliegtuig = _vliegtuigenAccess.GetByStaartNummer(gezocht);
+        if (vliegtuig == null)
         {
-            if (vliegtuig.Model.ToLower().Contains(term))
-            {
-                gevonden.Add(vliegtuig);
-            }
+            return null;
         }
 
-        return gevonden;
+        VliegtuigModel? type = _access.GetById(vliegtuig.VliegtuigID);
+        if (type == null)
+        {
+            return null;
+        }
+
+        int totaal = _stoelAccess.GetByVliegtuigId(type.ID).Count;
+        VliegtuigOverzichtModel overzicht = new VliegtuigOverzichtModel(vliegtuig, type);
+
+        foreach (VluchtModel vlucht in _vluchtAccess.GetByVliegtuigenId(vliegtuig.ID))
+        {
+            string van = GetVliegveldNaam(vlucht.VertrekLocatie);
+            string naar = GetVliegveldNaam(vlucht.AankomstLocatie);
+            int bezet = _reserveringAccess.GetBezetteStoelIds(vlucht.ID).Count;
+
+            overzicht.Vluchten.Add(new VliegtuigVluchtModel(vlucht, van, naar, bezet, totaal));
+        }
+
+        return overzicht;
+    }
+
+    private string GetVliegveldNaam(int vliegveldId)
+    {
+        VliegveldModel? vliegveld = _vliegveldAccess.GetById(vliegveldId);
+        if (vliegveld == null)
+        {
+            return "Onbekend";
+        }
+
+        return vliegveld.Naam;
     }
 }

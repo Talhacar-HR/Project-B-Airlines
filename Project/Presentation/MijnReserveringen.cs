@@ -1,7 +1,7 @@
 static class MijnReserveringen
 {
     static private ReserveringLogic reserveringLogic = new ReserveringLogic();
-
+    static private DrawTableLogic drawTableLogic = new DrawTableLogic();
 
     public static string Start()
     {
@@ -12,21 +12,20 @@ static class MijnReserveringen
             return "U heeft nog geen reserveringen.";
         }
 
-        List<string> feedback = new()
-        {
-            "Mijn reserveringen",
-            "",
-            "Boekingscode | Vlucht | Status | Aangemaakt op",
-            "--------------------------------------------"
-        };
+        List<List<string>> reservationData = [];
+        reservationData.Add(["Boekingscode", "Vlucht", "Status", "Aangemaakt op"]);
 
         foreach (ReserveringModel reservering in reserveringen)
         {
-            feedback.Add(
-                reservering.BoekingsCode + " | " + reservering.VluchtID + " | " +
-                reservering.Status + " | " + reservering.AanmaakDatum);
+            reservationData.Add([
+                $"{reservering.BoekingsCode}",
+                $"{reservering.VluchtID}",
+                reservering.Status,
+                reservering.AanmaakDatum
+            ]);
         }
 
-        return string.Join(Environment.NewLine, feedback);
+        var table = drawTableLogic.DrawTable(reservationData, "reservering");
+        return $"Mijn reserveringen{table.Header}\n{string.Join("\n", table.Rows)}";
     }
 }

@@ -72,6 +72,7 @@ static class Menu
             {
                 menuOptions.Add("2 - Vlucht boeken");
                 menuOptions.Add("3 - Mijn reserveringen");
+                menuOptions.Add("4 - Mijn passagiers");
             }
             menuOptions.Add("8 - Check gebruiker");
             if (currentAccount.IsAdmin == 1)
@@ -113,6 +114,10 @@ static class Menu
         {
             return MijnReserveringen.Start();
         }
+        else if (input == '4' && currentAccount != null && currentAccount.IsAdmin == 0)
+        {
+            return MijnPassagiers.Start();
+        }
         else if (input == '8' && currentAccount != null)
         {
             string userInfo =
@@ -135,7 +140,7 @@ static class Menu
         return "";
     }
 
-    public static void PrintTitel()
+    public static void PrintTitel(string mijnKeuzes = "")
     {
         try
         {
@@ -148,5 +153,10 @@ static class Menu
          █ ▀▄ █   █  █ ▄  █ ▄ █▀▀▀▀  █  ▀ █  █  ▄▀▀█  █ █ █      █▀▀▀█  █   █  ▀  █   █  █   █ █▀▀▀▀  ▀▀▄
          ▀  ▀  ▀▀▀    ▀    ▀   ▀▀▀  ▀▀▀    ▀▀ ▀  ▀▀ ▀ ▀ ▀ ▀      ▀   ▀ ▀▀▀ ▀▀▀   ▀▀▀ ▀▀▀ ▀   ▀  ▀▀▀  ▀▀▀
         ");
+        if (mijnKeuzes != "")
+        {
+            Console.WriteLine(mijnKeuzes);
+            Console.WriteLine("");
+        }
     }
 }

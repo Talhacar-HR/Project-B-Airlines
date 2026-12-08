@@ -1,57 +1,61 @@
 static class FlightOverview
 {
     static private FlightLogic flightLogic = new FlightLogic();
+    static private DrawTableLogic drawTableLogic = new DrawTableLogic();
 
     public static string Start()
     {
         string mijnKeuzes = "";
 
+        List<string> departureCountryList = CreateMenuChoices("land");
         string? departureCountry = SelectMenuChoice(
             "Kies het land van vertrek:",
-            CreateMenuChoices("land", ""),
+            departureCountryList,
             mijnKeuzes);
         if (departureCountry == null) {return "Er zijn geen landen beschikbaar.";}
         mijnKeuzes += $"Plaats van vertrek: {departureCountry}";
 
-        string? departureCity = SelectMenuChoice(
+        string? departureAirport = SelectMenuChoice(
             "\nKies het vliegveld van vertrek:",
             CreateMenuChoices("vliegveld", departureCountry),
             mijnKeuzes);
-        if (departureCity == null) {return $"Er zijn geen steden beschikbaar in {departureCountry}.";}
-        mijnKeuzes += $", {departureCity}\n";
+        if (departureAirport == null) {return $"Er zijn geen steden beschikbaar in {departureCountry}.";}
+        string departureCity = departureAirport.Split(" - ")[1];
+        mijnKeuzes += $", {departureAirport.Split(" - ")[1]}\n";
 
         string? arrivalCountry = SelectMenuChoice(
             "Kies het land van aankomst:",
-            CreateMenuChoices("land", ""),
+            CreateMenuChoices("land"),
             mijnKeuzes);
         if (arrivalCountry == null) {return "Er zijn geen landen beschikbaar.";}
         mijnKeuzes += $"Plaats van aankomst: {arrivalCountry}";
 
-        string? arrivalCity = SelectMenuChoice(
+        string? arrivalAirport = SelectMenuChoice(
             "\nKies het vliegveld van aankomst:",
             CreateMenuChoices("vliegveld", arrivalCountry),
             mijnKeuzes);
-        if (arrivalCity == null) {return $"Er zijn geen steden beschikbaar in {arrivalCountry}.";}
-        mijnKeuzes += $", {arrivalCity}\n";
+        if (arrivalAirport == null) {return $"Er zijn geen steden beschikbaar in {arrivalCountry}.";}
+        string arrivalCity = arrivalAirport.Split(" - ")[1];
+        mijnKeuzes += $", {arrivalAirport.Split(" - ")[1]}\n";
 
         List<FlightModel> flights = GetSpecificFlight(
-            departureCity,
-            arrivalCity,
+            departureAirport,
+            arrivalAirport,
             mijnKeuzes,
             out string? departureDate);
-
-        Menu.PrintTitel();
-        Console.WriteLine(mijnKeuzes);
 
         Console.WriteLine();
         if (flights.Count == 0)
         {
-            return "Er zijn geen beschikbare vluchten gevonden op die datum.";
+            return $"Er zijn geen beschikbare vluchten gevonden op die datum.\nDeparture: {departureCity}\nArrival: {arrivalCity}";
         }
+
+        Menu.PrintTitel();
+        Console.WriteLine(mijnKeuzes);
 
         string? sortChoice = SelectMenuChoice(
             "Hoe wilt u de gevonden vluchten sorteren?",
-            new List<string> { "Prijs (laag naar hoog)", "Vertrektijd (vroeg naar laat)" },
+            new List<string> {"Prijs (laag naar hoog)", "Vertrektijd (vroeg naar laat)"},
             mijnKeuzes);
         if (sortChoice is not null)
 
@@ -66,15 +70,23 @@ static class FlightOverview
 
         Menu.PrintTitel();
 
-        string statement = "Welke vlucht wilt u selecteren?";
-        statement += "\n  Vluchtnummer | Vertrek | Bestemming | Datum | Vertrektijd | Prijs";
-        statement += "\n##-------------+---------+------------+-------+-------------+------";
-
-        List<string> allFlights = [];
+        List<List<string>> flightData = [];
+        flightData.Add(["Vluchtnummer", "Vertrek", "Bestemming", "Datum", "Vertrektijd", "Prijs"]);
         foreach (FlightModel flight in flights)
         {
-            allFlights.Add($"{flight.FlightNumber} | {flight.Origin} | {flight.Destination} | {flight.DepartureDate} | {flight.DepartureTime} | {PrijsLogic.FormatBedrag(flight.Price)}");
+            flightData.Add([
+                $"{flight.FlightNumber}",
+                flight.Origin,
+                flight.Destination,
+                flight.DepartureDate,
+                flight.DepartureTime,
+                $"vanaf {PrijsLogic.FormatBedrag(flight.Price)}"
+            ]);
         }
+
+        var table = drawTableLogic.DrawTable(flightData, "vlucht", true);
+        string statement = $"Welke vlucht wilt u selecteren?{table.Header}";
+        List<string> allFlights = table.Rows;
 
         string? flightNumberInput = SelectMenuChoice(statement, allFlights, mijnKeuzes);
         if (flightNumberInput == null)
@@ -90,7 +102,7 @@ static class FlightOverview
 
         FlightModel selectedFlight = flights[selectedIndex];
         mijnKeuzes += $"Datum: {selectedFlight.DepartureDate} {selectedFlight.DepartureTime}\n";
-        mijnKeuzes += $"Vluchtprijs: {PrijsLogic.FormatBedrag(selectedFlight.Price)}";
+        mijnKeuzes += $"Vluchtprijs: vanaf {PrijsLogic.FormatBedrag(selectedFlight.Price)}";
 
         if (!flightLogic.SelectFlight(selectedFlight.ID))
         {
@@ -144,7 +156,7 @@ static class FlightOverview
         return choices[selectedIndex];
     }
 
-    static public List<string> CreateMenuChoices(string type, string keyword)
+    static public List<string> CreateMenuChoices(string type, string keyword = "")
     {
         if (type == "land")
         {
@@ -160,16 +172,16 @@ static class FlightOverview
     }
 
     private static List<FlightModel> GetSpecificFlight(
-        string departureCity,
-        string arrivalCity,
+        string departureAirport,
+        string arrivalAirport,
         string mijnKeuzes,
         out string? departureDate)
     {
         List<string> dates = new();
         foreach (FlightModel flight in flightLogic.GetAvailableFlights())
         {
-            if (flight.Origin == departureCity &&
-                flight.Destination == arrivalCity &&
+            if (flight.Origin == departureAirport &&
+                flight.Destination == arrivalAirport &&
                 !dates.Contains(flight.DepartureDate))
             {
                 dates.Add(flight.DepartureDate);
@@ -182,6 +194,6 @@ static class FlightOverview
             return [];
         }
 
-        return flightLogic.FlightFilter(departureDate, departureCity, arrivalCity);
+        return flightLogic.FlightFilter(departureDate, departureAirport, arrivalAirport);
     }
 }

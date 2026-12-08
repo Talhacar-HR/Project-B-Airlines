@@ -1,10 +1,32 @@
 static class KeuzeMenu
 {
     static private VliegtuigLogic vliegtuigLogic = new VliegtuigLogic();
+    static private VliegtuigenLogic vliegtuigenLogic = new VliegtuigenLogic();
     static private VliegveldLogic vliegveldLogic = new VliegveldLogic();
     static private VluchtLogic vluchtLogic = new VluchtLogic();
 
-    public static VliegtuigModel? KiesVliegtuig(int? geselecteerdVliegtuigId = null, bool aanpassen = false)
+    public static VliegtuigenModel? KiesVliegtuig(int? geselecteerdVliegtuigId = null, bool aanpassen = false)
+    {
+        List<VliegtuigenModel> vliegtuigen = vliegtuigenLogic.GetAll();
+        int selectedIndex = geselecteerdVliegtuigId.HasValue
+            ? vliegtuigen.FindIndex(vliegtuig => vliegtuig.ID == geselecteerdVliegtuigId.Value)
+            : 0;
+        string titel = aanpassen
+            ? "Kies een mogelijk nieuw vliegtuigmodel:"
+            : "Kies een vliegtuigmodel:";
+
+        return ToonKeuzemenu(
+            titel,
+            vliegtuigen,
+            vliegtuig =>
+            {
+                VliegtuigModel? model = vliegtuigLogic.GetById(vliegtuig.VliegtuigID);
+                return $"{vliegtuig.Staartnummer} ({model?.Model ?? "Onbekend"})";
+            },
+            selectedIndex);
+    }
+
+    public static VliegtuigModel? KiesVliegtuigModel(int? geselecteerdVliegtuigId = null, bool aanpassen = false)
     {
         List<VliegtuigModel> vliegtuigen = vliegtuigLogic.GetAll();
         int selectedIndex = geselecteerdVliegtuigId.HasValue
@@ -48,18 +70,21 @@ static class KeuzeMenu
     public static VluchtModel? KiesVlucht(bool aanpassen = false)
     {
         List<VluchtModel> flights = vluchtLogic.GetAll();
-        List<VliegtuigModel> vliegtuigen = vliegtuigLogic.GetAll();
+        List<VliegtuigenModel> vliegtuigen = vliegtuigenLogic.GetAll();
         List<VliegveldModel> vliegvelden = vliegveldLogic.GetAll();
         Dictionary<int, string> flightLabels = new();
 
         foreach (VluchtModel flight in flights)
         {
-            VliegtuigModel? vliegtuig = vliegtuigen.Find(item => item.ID == flight.VliegtuigID);
+            VliegtuigenModel? vliegtuig = vliegtuigen.Find(item => item.ID == flight.VliegtuigenID);
+            VliegtuigModel? vliegtuigModel = vliegtuig == null
+                ? null
+                : vliegtuigLogic.GetById(vliegtuig.VliegtuigID);
             VliegveldModel? vertrekVliegveld = vliegvelden.Find(item => item.ID == flight.VertrekLocatie);
             VliegveldModel? aankomstVliegveld = vliegvelden.Find(item => item.ID == flight.AankomstLocatie);
             flightLabels.Add(
                 flight.ID,
-                $"{flight.VluchtNummer} | {vliegtuig?.Model ?? "Onbekend"} | " +
+                $"{flight.VluchtNummer} | {vliegtuigModel?.Model ?? "Onbekend"} | " +
                 $"{vertrekVliegveld?.Naam ?? "Onbekend"} -> {aankomstVliegveld?.Naam ?? "Onbekend"} | " +
                 $"{flight.VertrekDatum} {flight.VertrekTijd}");
         }
@@ -72,6 +97,16 @@ static class KeuzeMenu
             titel,
             flights,
             flight => flightLabels[flight.ID],
+            0);
+    }
+
+    // Kies een opgeslagen passagier, zonder ID te laten zien
+    public static PassagierModel? KiesPassagier(List<PassagierModel> passagiers)
+    {
+        return ToonKeuzemenu(
+            "Kies een opgeslagen passagier",
+            passagiers,
+            passagier => $"{passagier.Naam} {passagier.Achternaam} ({passagier.GeboorteDatum})",
             0);
     }
 
@@ -90,7 +125,7 @@ static class KeuzeMenu
         while (true)
         {
             Menu.PrintTitel();
-            Console.WriteLine($"{titel} (pijltjes omhoog/omlaag, Enter bevestigt, Escape annuleert):");
+            Console.WriteLine($"{titel} (pijltjes omhoog/omlaag, enter bevestigt, escape annuleert):");
             for (int i = 0; i < opties.Count; i++)
             {
                 string marker = i == selectedIndex ? "> " : "  ";

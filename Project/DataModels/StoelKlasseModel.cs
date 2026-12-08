@@ -6,6 +6,9 @@ public class StoelKlasseModel
 
     public double Toeslag { get; set; }
 
+    // Prijs per minuut vluchtduur (Economy 1,00, Business 1,50)
+    public double PrijsPerMinuut { get; set; }
+
     public StoelKlasseModel()
     {
     }

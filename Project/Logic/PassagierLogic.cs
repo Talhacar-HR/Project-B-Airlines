@@ -15,6 +15,46 @@ public class PassagierLogic
         return passagier.ID > 0;
     }
 
+    // Geeft de opgeslagen passagiers van een account. Geen geldig account geeft een lege lijst.
+    public List<PassagierModel> GetMijnPassagiers(int gebruikerId)
+    {
+        if (gebruikerId <= 0)
+            return new List<PassagierModel>();
+
+        return _access.GetByGebruikerId(gebruikerId);
+    }
+
+    // Hoort deze passagier bij dit account?
+    public bool IsEigenPassagier(int passagierId, int gebruikerId)
+    {
+        PassagierModel? passagier = _access.GetById(passagierId);
+        if (passagier == null)
+            return false;
+
+        return passagier.GebruikerID == gebruikerId;
+    }
+
+    // Slaat de aanpassing alleen op als het je eigen passagier is en alles geldig is
+    public bool Update(PassagierModel passagier, int gebruikerId)
+    {
+        if (!IsEigenPassagier(passagier.ID, gebruikerId))
+            return false;
+
+        if (!IsValidPassagier(passagier))
+            return false;
+
+        return _access.Update(passagier);
+    }
+
+    // Haalt de passagier van je account af, alleen als het je eigen passagier is
+    public bool Verwijder(int passagierId, int gebruikerId)
+    {
+        if (!IsEigenPassagier(passagierId, gebruikerId))
+            return false;
+
+        return _access.Ontkoppel(passagierId);
+    }
+
     // Zijn alle verplichte gegevens van de passagier geldig?
     public bool IsValidPassagier(PassagierModel passagier)
     {

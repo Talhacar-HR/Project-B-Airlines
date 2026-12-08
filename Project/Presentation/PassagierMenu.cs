@@ -18,14 +18,9 @@ static class VluchtBoeken
 
         while (meerPassagiers)
         {
-            PassagierModel passagier = VraagPassagier(currentAccount?.Id);
-
-            if (!passagierLogic.Add(passagier))
-            {
-                Console.WriteLine("De passagier kon niet worden opgeslagen. Probeer het opnieuw.");
+            PassagierModel? passagier = KiesOfMaakPassagier(currentAccount?.Id, gekozenStoelen);
+            if (passagier == null)
                 continue;
-            }
-            Console.WriteLine("Passagier toegevoegd.");
 
             int stoelId = StoelkaartMenu.Start(vluchtId, gekozenStoelen);
             if (stoelId == 0)
@@ -69,6 +64,44 @@ static class VluchtBoeken
         {
             return "De reservering is mislukt. Probeer het opnieuw.";
         }
+    }
+
+    // Kies een opgeslagen passagier of vul een nieuwe in
+    private static PassagierModel? KiesOfMaakPassagier(int? gebruikerId, List<ReserveringsStoelModel> gekozenStoelen)
+    {
+        PassagierModel? opgeslagen = KiesOpgeslagenPassagier(gebruikerId, gekozenStoelen);
+        if (opgeslagen != null)
+            return opgeslagen;
+
+        PassagierModel passagier = VraagPassagier(gebruikerId);
+        if (!passagierLogic.Add(passagier))
+        {
+            Console.WriteLine("De passagier kon niet worden opgeslagen. Probeer het opnieuw.");
+            return null;
+        }
+        Console.WriteLine("Passagier toegevoegd.");
+        return passagier;
+    }
+
+    // Laat de opgeslagen passagiers zien die nog niet in deze boeking zitten
+    private static PassagierModel? KiesOpgeslagenPassagier(int? gebruikerId, List<ReserveringsStoelModel> gekozenStoelen)
+    {
+        if (gebruikerId == null)
+            return null;
+
+        List<PassagierModel> passagiers = passagierLogic.GetMijnPassagiers(gebruikerId.Value)
+            .Where(p => !gekozenStoelen.Any(stoel => stoel.PassagierID == p.ID))
+            .ToList();
+        if (passagiers.Count == 0)
+            return null;
+
+        ToonPassagier("");
+        Console.Write("Wilt u een opgeslagen passagier kiezen? (J/N): ");
+        string keuze = Console.ReadLine() ?? "";
+        if (keuze.Trim().ToLower() != "j")
+            return null;
+
+        return KeuzeMenu.KiesPassagier(passagiers);
     }
 
     // Vraagt of de passagier extra bagage wil. Geeft 1 (ja) of 0 (nee) terug.
@@ -163,6 +196,7 @@ static class VluchtBoeken
         Menu.PrintTitel();
         Console.WriteLine("Gekozen vlucht:");
         Console.WriteLine(gekozenVlucht);
+        Console.WriteLine("");
         if (mijnKeuzes != "")
         {
             Console.WriteLine("Nieuwe passagier:");
