@@ -16,7 +16,9 @@ VLUCHT BOEKEN:
 Turkije, Istanbul -> Nederland, Amsterdam
 
 DEBUGS:
-- Keuzemenus nummers weghalen
+- Vliegtuigen bekijken van Menu naar VliegtuigMenu (zoals in de comment)
+- Vliegtuigen aanpassen werkt niet (VliegtuigenAccess.cs 78)
+- Vliegveld aanpassen $ toevoegen aan return MijnKeuzes
 */
 
 // Stoelen automatisch aanmaken voor de drie vliegtuigen

@@ -72,7 +72,7 @@ public class VliegtuigenAccess
 
     public bool IsInFlight(VliegtuigenModel plane)
     {
-        string sql = $"SELECT EXISTS(SELECT 1 FROM Vluchten WHERE VliegtuigenID = @VliegtuigenId)";
+        string sql = $"SELECT EXISTS(SELECT 1 FROM Vlucht WHERE VliegtuigenID = @VliegtuigenId)";
         SqliteConnection connection = new($"Data Source={DatabaseLoc}");
 
         int count = connection.QueryFirst<int>(sql, new { VliegtuigenId = plane.ID });

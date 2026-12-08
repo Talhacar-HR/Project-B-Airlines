@@ -167,7 +167,7 @@ static class VliegveldMenu
 
         if (vliegveldLogic.Update(airport))
         {
-            return "Vliegveld aangepast.\n{mijnKeuzes}";
+            return $"Vliegveld aangepast.\n{mijnKeuzes}";
         }
         else
         {
