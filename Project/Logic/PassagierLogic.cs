@@ -46,6 +46,15 @@ public class PassagierLogic
         return _access.Update(passagier);
     }
 
+    // Haalt de passagier van je account af, alleen als het je eigen passagier is
+    public bool Verwijder(int passagierId, int gebruikerId)
+    {
+        if (!IsEigenPassagier(passagierId, gebruikerId))
+            return false;
+
+        return _access.Ontkoppel(passagierId);
+    }
+
     // Zijn alle verplichte gegevens van de passagier geldig?
     public bool IsValidPassagier(PassagierModel passagier)
     {
