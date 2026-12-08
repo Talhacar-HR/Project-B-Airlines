@@ -57,6 +57,19 @@ public class VliegtuigenAccess
         return vliegtuigen[0];
     }
 
+    public VliegtuigenModel? GetByStaartNummer(string staartNummer)
+    {
+        string sql = $"SELECT ID, VliegtuigID, StaartNummer, HuidigeLocatie FROM {Table} WHERE Staartnummer = @StaartNummer";
+        SqliteConnection connection = new($"Data Source={DatabaseLoc}");
+
+        List<VliegtuigenModel> vliegtuigen = connection.Query<VliegtuigenModel>(sql, new { StaartNummer = staartNummer }).ToList();
+
+        if (vliegtuigen.Count == 0)
+            return null;
+
+        return vliegtuigen[0];
+    }
+
     public bool IsInFlight(VliegtuigenModel plane)
     {
         string sql = $"SELECT EXISTS(SELECT 1 FROM Vluchten WHERE VliegtuigenID = @VliegtuigenId)";

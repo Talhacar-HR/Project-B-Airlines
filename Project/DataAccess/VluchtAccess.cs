@@ -57,6 +57,16 @@ public class VluchtAccess
         return flights[0];
     }
 
+    public List<VluchtModel> GetByVliegtuigenId(int vliegtuigenId)
+    {
+        string sql = $"SELECT ID, VliegtuigenID, AankomstLocatie, VertrekLocatie, VertrekDatum, VertrekTijd, Vertraging, VluchtNummer, Prijs, Vluchtduur FROM {Table} WHERE VliegtuigenID = @VliegtuigenID ORDER BY ID";
+        SqliteConnection connection = new($"Data Source={DatabaseLoc}");
+
+        List<VluchtModel> flights = connection.Query<VluchtModel>(sql, new { VliegtuigenID = vliegtuigenId }).ToList();
+
+        return flights;
+    }
+
     public bool VluchtNummerExists(int vluchtNummer, int id)
     {
         string sql = $"SELECT EXISTS(SELECT 1 FROM {Table} WHERE VluchtNummer = @VluchtNummer AND ID != @Id)";
