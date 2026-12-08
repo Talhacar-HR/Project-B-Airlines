@@ -74,9 +74,9 @@ static class VliegveldMenu
             return "Geen vliegvelden gevonden";
 
         List<List<string>> airportData = [];
-        airportData.Add(["Naam", "Stad", "Land", "Afkorting"]);
+        airportData.Add(["Naam", "Stad", "Land", "Afkorting", "Actief"]);
         foreach (VliegveldModel airport in airports)
-            airportData.Add([airport.Naam, airport.Stad, airport.Land, airport.Afkorting]);
+            airportData.Add([airport.Naam, airport.Stad, airport.Land, airport.Afkorting, airport.Actief.ToString()]);
 
         var table = drawTableLogic.DrawTable(airportData, "vliegveld");
         return table.Header + "\n" + string.Join("\n", table.Rows);

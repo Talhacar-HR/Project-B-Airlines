@@ -10,16 +10,19 @@ public class VliegveldModel
 
     public string Afkorting { get; set; }
 
+    public bool Actief { get; set; } = true;
+
     public VliegveldModel()
     {
     }
 
-    public VliegveldModel(int id, string naam, string stad, string land, string afkorting)
+    public VliegveldModel(int id, string naam, string stad, string land, string afkorting, bool actief = true)
     {
         ID = id;
         Naam = naam;
         Stad = stad;
         Land = land;
         Afkorting = afkorting;
+        Actief = actief;
     }
 }

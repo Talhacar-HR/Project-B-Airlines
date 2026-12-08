@@ -21,6 +21,8 @@ public class VluchtModel
     // Vluchtduur in minuten (bv. 390 = 6 uur en 30 minuten)
     public int Vluchtduur { get; set; }
 
+    public string Status { get; set; } = "Gepland";
+
     public VluchtModel()
     {
     }

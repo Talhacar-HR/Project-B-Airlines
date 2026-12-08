@@ -13,7 +13,7 @@ static class KeuzeMenu
             : 0;
         string titel = aanpassen
             ? "Kies een mogelijk nieuw vliegtuigmodel:"
-            : "Kies een vliegtuigmodel:";
+            : "Kies een vliegtuig:";
 
         return ToonKeuzemenu(
             titel,
@@ -34,7 +34,7 @@ static class KeuzeMenu
             : 0;
         string titel = aanpassen
             ? "Kies een mogelijk nieuw vliegtuigmodel:"
-            : "Kies een vliegtuigmodel:";
+            : "Kies een vliegtuig:";
 
         return ToonKeuzemenu(
             titel,

@@ -8,7 +8,7 @@ public class VluchtAccess
 
     public void Add(VluchtModel flight)
     {
-        string sql = $"INSERT INTO {Table} (VliegtuigenID, VertrekLocatie, AankomstLocatie, VertrekDatum, VertrekTijd, Vertraging, VluchtNummer, Prijs, Vluchtduur) VALUES (@VliegtuigenID, @VertrekLocatie, @AankomstLocatie, @VertrekDatum, @VertrekTijd, @Vertraging, @VluchtNummer, @Prijs, @Vluchtduur)";
+        string sql = $"INSERT INTO {Table} (VliegtuigenID, VertrekLocatie, AankomstLocatie, VertrekDatum, VertrekTijd, Vertraging, VluchtNummer, Prijs, Vluchtduur, Status) VALUES (@VliegtuigenID, @VertrekLocatie, @AankomstLocatie, @VertrekDatum, @VertrekTijd, @Vertraging, @VluchtNummer, @Prijs, @Vluchtduur, @Status)";
         SqliteConnection connection = new($"Data Source={DatabaseLoc}");
 
         connection.Execute(sql, flight);
@@ -16,7 +16,7 @@ public class VluchtAccess
 
     public bool Update(VluchtModel flight)
     {
-        string sql = $"UPDATE {Table} SET VliegtuigenID = @VliegtuigenID, VertrekLocatie = @VertrekLocatie, AankomstLocatie = @AankomstLocatie, VertrekDatum = @VertrekDatum, VertrekTijd = @VertrekTijd, Vertraging = @Vertraging, VluchtNummer = @VluchtNummer, Prijs = @Prijs, Vluchtduur = @Vluchtduur WHERE ID = @ID";
+        string sql = $"UPDATE {Table} SET VliegtuigenID = @VliegtuigenID, VertrekLocatie = @VertrekLocatie, AankomstLocatie = @AankomstLocatie, VertrekDatum = @VertrekDatum, VertrekTijd = @VertrekTijd, Vertraging = @Vertraging, VluchtNummer = @VluchtNummer, Prijs = @Prijs, Vluchtduur = @Vluchtduur, Status = @Status WHERE ID = @ID";
         SqliteConnection connection = new($"Data Source={DatabaseLoc}");
 
         int rowsAffected = connection.Execute(sql, flight);
@@ -36,7 +36,7 @@ public class VluchtAccess
 
     public List<VluchtModel> GetAll()
     {
-        string sql = $"SELECT ID, VliegtuigenID, AankomstLocatie, VertrekLocatie, VertrekDatum, VertrekTijd, Vertraging, VluchtNummer, Prijs, Vluchtduur FROM {Table} ORDER BY ID";
+        string sql = $"SELECT ID, VliegtuigenID, AankomstLocatie, VertrekLocatie, VertrekDatum, VertrekTijd, Vertraging, VluchtNummer, Prijs, Vluchtduur, Status FROM {Table} ORDER BY ID";
         SqliteConnection connection = new($"Data Source={DatabaseLoc}");
 
         List<VluchtModel> flights = connection.Query<VluchtModel>(sql).ToList();
@@ -46,7 +46,7 @@ public class VluchtAccess
 
     public VluchtModel? GetById(int id)
     {
-        string sql = $"SELECT ID, VliegtuigenID, AankomstLocatie, VertrekLocatie, VertrekDatum, VertrekTijd, Vertraging, VluchtNummer, Prijs, Vluchtduur FROM {Table} WHERE ID = @Id";
+        string sql = $"SELECT ID, VliegtuigenID, AankomstLocatie, VertrekLocatie, VertrekDatum, VertrekTijd, Vertraging, VluchtNummer, Prijs, Vluchtduur, Status FROM {Table} WHERE ID = @Id";
         SqliteConnection connection = new($"Data Source={DatabaseLoc}");
 
         List<VluchtModel> flights = connection.Query<VluchtModel>(sql, new { Id = id }).ToList();
@@ -59,7 +59,7 @@ public class VluchtAccess
 
     public List<VluchtModel> GetByVliegtuigenId(int vliegtuigenId)
     {
-        string sql = $"SELECT ID, VliegtuigenID, AankomstLocatie, VertrekLocatie, VertrekDatum, VertrekTijd, Vertraging, VluchtNummer, Prijs, Vluchtduur FROM {Table} WHERE VliegtuigenID = @VliegtuigenID ORDER BY ID";
+        string sql = $"SELECT ID, VliegtuigenID, AankomstLocatie, VertrekLocatie, VertrekDatum, VertrekTijd, Vertraging, VluchtNummer, Prijs, Vluchtduur, Status FROM {Table} WHERE VliegtuigenID = @VliegtuigenID ORDER BY ID";
         SqliteConnection connection = new($"Data Source={DatabaseLoc}");
 
         List<VluchtModel> flights = connection.Query<VluchtModel>(sql, new { VliegtuigenID = vliegtuigenId }).ToList();
