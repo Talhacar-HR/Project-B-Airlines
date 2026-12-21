@@ -110,6 +110,12 @@ static class KeuzeMenu
             0);
     }
 
+    // Kies een van de opties, Escape geeft null
+    public static string? KiesOptie(string titel, List<string> opties)
+    {
+        return ToonKeuzemenu(titel, opties, optie => optie, 0);
+    }
+
     private static T? ToonKeuzemenu<T>(
         string titel,
         List<T> opties,
