@@ -109,7 +109,7 @@ static class FlightOverview
             return "Deze vlucht is niet beschikbaar.";
         }
 
-        return VluchtBoeken.Start(selectedFlight.ID, selectedFlight.FlightNumber, mijnKeuzes);
+        return VluchtInformatieMenu.Start(selectedFlight, mijnKeuzes);
     }
 
     private static string? SelectMenuChoice(string title, List<string> choices, string mijnKeuzes = "")
