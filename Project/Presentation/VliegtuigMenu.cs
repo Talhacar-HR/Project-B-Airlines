@@ -7,7 +7,7 @@ static class VliegtuigMenu
     public static void Start()
     {
         string feedback = "";
-        string[] menuOptions = { "1 - Vliegtuig Modellen Overzicht", "2 - Vliegtuigen Overzicht", "3 - Toevoegen", "4 - Aanpassen", "0 - Terug" };
+        string[] menuOptions = { "1 - Vliegtuig Modellen Overzicht", "2 - Vliegtuigen Overzicht", "3 - Toevoegen", "4 - Aanpassen","5 - Verwijderen", "0 - Terug" };
 
         bool menuRunning = true;
         while (menuRunning)
