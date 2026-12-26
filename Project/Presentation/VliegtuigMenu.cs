@@ -239,6 +239,27 @@ static class VliegtuigMenu
 
     public static string Verwijderen()
     {
-        throw new NotImplementedException();
+        // Laat de beheerder een vliegtuigmodel kiezen.
+        VliegtuigModel? vliegtuig = KeuzeMenu.KiesVliegtuigModel();
+
+        // Stopt als er geen vliegtuigmodel is gekozen.
+        if (vliegtuig == null)
+            return "Geen vliegtuigmodel gekozen.";
+
+        // Toont de waarschuwing.
+        ToonVerwijderWaarschuwing(vliegtuig);
+
+        // Stopt als de beheerder niet bevestigt.
+        if (!BevestigVerwijderen())
+            return "Vliegtuigmodel niet verwijderd.";
+
+        // Roept de Logic-layer aan om het model te verwijderen.
+        bool verwijderd = vliegtuigLogic.Verwijder(vliegtuig.ID);
+
+        // Controleert of het verwijderen is gelukt.
+        if (verwijderd)
+            return "Vliegtuigmodel succesvol verwijderd.";
+
+        return "Vliegtuigmodel kon niet worden verwijderd.";
     }
 }
