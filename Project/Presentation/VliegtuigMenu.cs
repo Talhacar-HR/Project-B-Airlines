@@ -220,4 +220,9 @@ static class VliegtuigMenu
     Console.WriteLine("Het model kan niet meer gebruikt worden voor nieuwe vluchten.");
     Console.WriteLine("Bestaande vluchten blijven behouden.");
     }
+
+    private static bool BevestigVerwijderen()
+    {
+        throw new NotImplementedException();
+    }
 }
