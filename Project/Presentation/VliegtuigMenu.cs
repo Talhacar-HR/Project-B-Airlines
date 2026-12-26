@@ -207,6 +207,17 @@ static class VliegtuigMenu
 
     public static void ToonVerwijderWaarschuwing(VliegtuigModel vliegtuig)
     {
-        throw new NotImplementedException();
+        // Maakt het scherm leeg en toont de titel.
+    Menu.PrintTitel();
+
+    // Toont het gekozen vliegtuigmodel.
+    Console.WriteLine($"Gekozen model: {vliegtuig.Model}");
+    Console.WriteLine($"Merk: {vliegtuig.Merk}");
+
+    // Waarschuwt de beheerder voor de gevolgen.
+    Console.WriteLine("");
+    Console.WriteLine("Let op: dit vliegtuigmodel wordt verwijderd.");
+    Console.WriteLine("Het model kan niet meer gebruikt worden voor nieuwe vluchten.");
+    Console.WriteLine("Bestaande vluchten blijven behouden.");
     }
 }
