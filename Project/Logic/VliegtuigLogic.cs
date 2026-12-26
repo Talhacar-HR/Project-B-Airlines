@@ -71,4 +71,9 @@ public class VliegtuigLogic
 
         return vliegveld.Naam;
     }
+    // Verwijdert een vliegtuigmodel als het nog actief is.
+    public bool Verwijder(int id)
+    {
+        throw new NotImplementedException();
+    }
 }
