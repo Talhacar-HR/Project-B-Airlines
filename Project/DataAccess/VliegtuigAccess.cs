@@ -38,4 +38,13 @@ public class VliegtuigAccess
 
         return planes[0];
     }
+
+    public bool Deactiveer(int id)
+    {
+        throw new NotImplementedException();
+    }
+
+
+
+
 }
