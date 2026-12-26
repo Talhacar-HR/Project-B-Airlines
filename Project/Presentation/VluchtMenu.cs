@@ -178,10 +178,14 @@ static class VluchtMenu
 
         if (CheckFlight(staartnummerInput, vertrekAfkortingInput, aankomstAfkortingInput, vertrekDatum, vertrekTijd, vertraging, vluchtNummerInput, vluchtduurInput, 0, out VluchtModel flight))
         {
-            vluchtLogic.Add(flight);
-            return $"Vlucht toegevoegd. Prijs vanaf {PrijsLogic.FormatBedrag(flight.Prijs)}.\n{mijnKeuzes}";
+            if (vluchtLogic.Add(flight))
+            {
+                return $"Vlucht toegevoegd. Prijs vanaf {PrijsLogic.FormatBedrag(flight.Prijs)}.\n{mijnKeuzes}";
+            }
+
+            return "Vlucht niet toegevoegd; het vliegtuigmodel is niet actief.";        
         }
-        return "Vlucht niet toegevoegd; er ging iets fout.";
+            return "Vlucht niet toegevoegd; er ging iets fout.";
     }
 
     public static string Aanpassen()
