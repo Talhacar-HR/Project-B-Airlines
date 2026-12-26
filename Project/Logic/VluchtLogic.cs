@@ -5,6 +5,7 @@ public class VluchtLogic
     private VluchtAccess _access = new();
     private VliegtuigLogic _vliegtuigLogic = new();
     private VliegveldLogic _vliegveldLogic = new();
+    private VliegtuigenAccess _vliegtuigenAccess = new();
 
     public VluchtLogic()
     {
@@ -33,10 +34,14 @@ public class VluchtLogic
         int aantal = _access.AnnuleerVluchtenBijVliegveld(vliegveldId);
         return aantal;
     }
-
-    public void Add(VluchtModel flight)
+    // Voegt alleen een vlucht toe als het vliegtuigmodel actief is.
+    public bool Add(VluchtModel flight)
     {
+        if (!IsValidVliegtuigenID(flight.VliegtuigenID))
+        return false;
+
         _access.Add(flight);
+        return true;
     }
 
     public bool Update(VluchtModel flight)
@@ -48,10 +53,19 @@ public class VluchtLogic
     {
         return _access.Exists(id);
     }
-
+    
+    // Checkt of een toestel bestaat en het vliegtuigmodel actief is.
     public bool IsValidVliegtuigenID(int vliegtuigenID)
     {
-        return _vliegtuigLogic.Exists(vliegtuigenID);
+        // Haalt het individuele vliegtuig op.
+        VliegtuigenModel? vliegtuig = _vliegtuigenAccess.GetById(vliegtuigenID);
+
+        // Controleert of het vliegtuig bestaat.
+        if (vliegtuig == null)
+            return false;
+
+        // Controleert of het bijbehorende vliegtuigmodel actief is.
+        return _vliegtuigLogic.Exists(vliegtuig.VliegtuigID);
     }
 
     public bool IsValidVertrekLocatie(int vertrekLocatie)
