@@ -22,6 +22,8 @@ static class VliegtuigMenu
                 feedback = Toevoegen();
             else if (menuInput == "4")
                 feedback = Aanpassen();
+            else if (menuInput == "5")
+                feedback = Verwijderen();
             else if (menuInput == "0")
                 menuRunning = false;
             else

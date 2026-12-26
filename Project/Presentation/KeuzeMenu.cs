@@ -7,7 +7,20 @@ static class KeuzeMenu
 
     public static VliegtuigenModel? KiesVliegtuig(int? geselecteerdVliegtuigId = null, bool aanpassen = false)
     {
-        List<VliegtuigenModel> vliegtuigen = vliegtuigenLogic.GetAll();
+        // Haalt alle individuele vliegtuigen op.
+        List<VliegtuigenModel> alleVliegtuigen = vliegtuigenLogic.GetAll();
+
+        // Haalt alleen actieve vliegtuigmodellen op.
+        List<VliegtuigModel> actieveModellen = vliegtuigLogic.GetAll();
+
+        // Filtert de toestellen op actieve vliegtuigmodellen.
+        List<VliegtuigenModel> vliegtuigen = (
+            from vliegtuig in alleVliegtuigen
+            from model in actieveModellen
+            where vliegtuig.VliegtuigID == model.ID
+            select vliegtuig
+        ).ToList();
+        
         int selectedIndex = geselecteerdVliegtuigId.HasValue
             ? vliegtuigen.FindIndex(vliegtuig => vliegtuig.ID == geselecteerdVliegtuigId.Value)
             : 0;
