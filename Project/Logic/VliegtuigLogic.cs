@@ -74,6 +74,13 @@ public class VliegtuigLogic
     // Verwijdert een vliegtuigmodel als het nog actief is.
     public bool Verwijder(int id)
     {
-        throw new NotImplementedException();
+        // Controleert of het vliegtuigmodel bestaat en actief is.
+        if (!_access.Exists(id))
+            return false;
+
+        // Zet het vliegtuigmodel op inactief.
+        bool verwijderd = _access.Deactiveer(id);
+
+        return verwijderd;
     }
 }
