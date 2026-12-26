@@ -18,7 +18,7 @@ public class VliegtuigAccess
 
     public bool Exists(int id)
     {
-        string sql = $"SELECT EXISTS(SELECT 1 FROM {Table} WHERE ID = @Id)";
+        string sql = $"SELECT EXISTS(SELECT 1 FROM {Table} WHERE ID = @Id AND Actief = 1)";
         SqliteConnection connection = new($"Data Source={DatabaseLoc}");
 
         int count = connection.QueryFirst<int>(sql, new { Id = id });
