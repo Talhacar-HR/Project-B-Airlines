@@ -8,7 +8,7 @@ public class VliegtuigAccess
 
     public List<VliegtuigModel> GetAll()
     {
-        string sql = $"SELECT ID, BaggageRuimte, Model, Merk FROM {Table} ORDER BY ID";
+        string sql = $"SELECT ID, BaggageRuimte, Model, Merk FROM {Table} WHERE Actief = 1 ORDER BY ID";
         SqliteConnection connection = new($"Data Source={DatabaseLoc}");
 
         List<VliegtuigModel> planes = connection.Query<VliegtuigModel>(sql).ToList();
