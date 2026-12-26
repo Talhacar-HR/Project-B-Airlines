@@ -41,10 +41,16 @@ public class VliegtuigAccess
 
     public bool Deactiveer(int id)
     {
-        throw new NotImplementedException();
+        // Zet Actief op 0 bij het gekozen vliegtuig.
+        string sql = $"UPDATE {Table} SET Actief = 0 WHERE ID = @Id AND Actief = 1";
+
+        // Maakt verbinding met de database.
+        SqliteConnection connection = new($"Data Source={DatabaseLoc}");
+
+        // Voert de query uit en telt hoeveel rijen zijn veranderd
+        int rowsAffected = connection.Execute(sql, new { Id = id });
+
+        // Geeft true terug als een vliegtuig is gedeactiveerd.
+        return rowsAffected > 0;
     }
-
-
-
-
 }
