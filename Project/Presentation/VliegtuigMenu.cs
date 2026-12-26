@@ -236,4 +236,9 @@ static class VliegtuigMenu
         // Bij N of andere invoer wordt niets verwijderd.
         return false;
     }
+
+    public static string Verwijderen()
+    {
+        throw new NotImplementedException();
+    }
 }
