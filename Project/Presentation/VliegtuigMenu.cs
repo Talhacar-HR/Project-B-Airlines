@@ -204,4 +204,9 @@ static class VliegtuigMenu
             Console.WriteLine(mijnKeuzes);
         }
     }
+
+    public static void ToonVerwijderWaarschuwing(VliegtuigModel vliegtuig)
+    {
+        throw new NotImplementedException();
+    }
 }
