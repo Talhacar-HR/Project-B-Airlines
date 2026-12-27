@@ -98,4 +98,8 @@ public class VluchtAccess
 
         return aantal;
     }
+    public bool Deactiveer(int id)
+    {
+        throw new NotImplementedException();
+    }
 }
