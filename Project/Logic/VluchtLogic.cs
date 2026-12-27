@@ -143,10 +143,15 @@ public class VluchtLogic
 
         return gevonden;
     }
-    
+
    // Verwijdert een vlucht als deze nog actief is.
     public bool Verwijder(int id)
     {
-        throw new NotImplementedException();
+        if (!_access.Exists(id))
+        return false;
+
+        bool verwijderd = _access.Deactiveer(id);
+
+        return verwijderd;
     }
 }
