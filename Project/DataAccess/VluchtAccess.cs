@@ -100,6 +100,11 @@ public class VluchtAccess
     }
     public bool Deactiveer(int id)
     {
-        throw new NotImplementedException();
+        string sql = $"UPDATE {Table} SET Actief = 0 WHERE ID = @Id AND Actief = 1";
+        SqliteConnection connection = new($"Data Source={DatabaseLoc}");
+
+        int rowsAffected = connection.Execute(sql, new { Id = id });
+
+        return rowsAffected > 0;
     }
 }
