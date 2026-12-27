@@ -435,4 +435,36 @@ static class VluchtMenu
     {
         return TimeSpan.FromMinutes(minuten).ToString(@"hh\:mm");
     }
+
+    // Verwijdert een geselecteerde vlucht.
+    public static string Verwijderen()
+    {
+        VluchtModel? vlucht = KeuzeMenu.KiesVlucht();
+
+        if (vlucht == null)
+            return "Geen vlucht gekozen; vlucht niet verwijderd.";
+
+        Menu.PrintTitel();
+        Console.WriteLine($"Gekozen vlucht: {vlucht.VluchtNummer}");
+        Console.WriteLine($"Vertrekdatum: {vlucht.VertrekDatum}");
+        Console.WriteLine($"Vertrektijd: {vlucht.VertrekTijd}");
+        Console.WriteLine("");
+        Console.WriteLine("Let op: deze vlucht wordt verwijderd.");
+        Console.WriteLine("De vlucht kan niet meer worden gebruikt voor nieuwe reserveringen.");
+        Console.WriteLine("Bestaande reserveringen worden niet verwijderd.");
+        Console.WriteLine("");
+
+        Console.Write("Weet u zeker dat u deze vlucht wilt verwijderen? (J/N): ");
+        string? keuze = Console.ReadLine();
+
+        if (keuze?.Trim().ToLower() != "j") // (niet gelijk staat aan ja)
+            return "Vlucht niet verwijderd.";
+
+        bool verwijderd = vluchtLogic.Verwijder(vlucht.ID);
+
+        if (verwijderd)
+            return "Vlucht succesvol verwijderd.";
+        else
+            return "Vlucht kon niet worden verwijderd.";
+    }
 }
