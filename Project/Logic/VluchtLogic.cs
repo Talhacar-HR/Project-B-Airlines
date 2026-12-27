@@ -143,4 +143,10 @@ public class VluchtLogic
 
         return gevonden;
     }
+    
+   // Verwijdert een vlucht als deze nog actief is.
+    public bool Verwijder(int id)
+    {
+        throw new NotImplementedException();
+    }
 }
