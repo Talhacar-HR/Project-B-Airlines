@@ -36,7 +36,7 @@ public class VluchtAccess
 
     public List<VluchtModel> GetAll()
     {
-        string sql = $"SELECT ID, VliegtuigenID, AankomstLocatie, VertrekLocatie, VertrekDatum, VertrekTijd, Vertraging, VluchtNummer, Prijs, Vluchtduur, Status FROM {Table} ORDER BY ID";
+        string sql = $"SELECT ID, VliegtuigenID, AankomstLocatie, VertrekLocatie, VertrekDatum, VertrekTijd, Vertraging, VluchtNummer, Prijs, Vluchtduur, Status FROM {Table} WHERE Actief = 1  ORDER BY ID";
         SqliteConnection connection = new($"Data Source={DatabaseLoc}");
 
         List<VluchtModel> flights = connection.Query<VluchtModel>(sql).ToList();
