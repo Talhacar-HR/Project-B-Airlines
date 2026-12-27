@@ -22,6 +22,8 @@ static class VluchtMenu
                 feedback = Toevoegen();
             else if (menuInput == "3")
                 feedback = Aanpassen();
+            else if (menuInput == "4")
+                feedback = Verwijderen();
             else if (menuInput == "0")
                 menuRunning = false;
             else
@@ -31,7 +33,7 @@ static class VluchtMenu
     
     public static string MenuOptions(string feedback)
     {
-        string[] menuOptions = { "1 - Overzicht", "2 - Toevoegen", "3 - Aanpassen", "0 - Terug" };
+        string[] menuOptions = { "1 - Overzicht", "2 - Toevoegen", "3 - Aanpassen", "4 - Verwijderen", "0 - Terug" };
         int selectedIndex = 0;
 
         while (true)
